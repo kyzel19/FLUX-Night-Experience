@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLUX Night Experience</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #100719, #241036, #100719);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 38px;
+            font-weight: bold;
+            color: #b58aff;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #c0afd2;
+            margin-bottom: 45px;
+        }
+
+        
+.choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    max-width: 620px;
+    margin: 0 auto;
+    justify-content: center;
+}
+
+
+        .choice {
+            background: #241538;
+            border: 1px solid #60318a;
+            border-radius: 18px;
+            padding: 40px 25px;
+            text-decoration: none;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .choice:hover {
+            transform: translateY(-6px);
+            background: #321c4b;
+            border-color: #b58aff;
+        }
+
+        .choice .icon {
+            font-size: 45px;
+            margin-bottom: 20px;
+        }
+
+        .choice h2 {
+            margin-bottom: 12px;
+        }
+
+        .choice p {
+            color: #c0afd2;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .choices {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">FLUX</div>
+        <p class="subtitle">NIGHT EXPERIENCE</p>
+
+        <h1>Welcome to FLUX</h1>
+        <p class="subtitle">Choose how you want to enter.</p>
+
+        <div class="choices">
+
+            <a href="/customer.html" class="choice">
+                <div class="icon">👥</div>
+                <h2>Customer</h2>
+                <p>Explore our menu, promos, performers, events, and make reservations.</p>
+            </a>
+
+            <a href="/login.html" class="choice">
+                <div class="icon">🛡️</div>
+                <h2>Admin</h2>
+                <p>Log in to access the FLUX management dashboard.</p>
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

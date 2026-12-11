@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flux — Night Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F0818;
+    --bg-elevated:#170D28;
+    --surface:#20123A;
+    --surface-hover:#2A1850;
+    --primary:#8B5CF6;
+    --primary-bright:#A78BFA;
+    --accent:#D946EF;
+    --gold:#E0B84D;
+    --text:#F3EEFB;
+    --text-muted:#AC9AC9;
+    --border:rgba(139,92,246,0.22);
+    --success:#34D399;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; scroll-behavior:smooth;}
+  body{min-height:100vh; overflow-x:hidden;}
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 700px 500px at 15% -5%, rgba(139,92,246,0.25), transparent 60%),
+      radial-gradient(ellipse 600px 500px at 100% 20%, rgba(217,70,239,0.14), transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+  h1,h2,h3,.display{font-family:'Bricolage Grotesque',sans-serif;}
+
+  /* ---------- Top bar ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 5%;
+    background:rgba(15,8,24,0.78);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-weight:800; font-size:1.5rem; letter-spacing:0.5px;
+    background:linear-gradient(120deg,var(--primary-bright),var(--accent));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .logo span{color:var(--text-muted); font-weight:500; font-size:0.85rem; margin-left:8px; -webkit-text-fill-color:var(--text-muted);}
+  nav.crumbs{display:flex; align-items:center; gap:10px; font-size:0.9rem; color:var(--text-muted);}
+  nav.crumbs button{
+    background:none; border:none; color:var(--text-muted); font:inherit; cursor:pointer;
+    padding:6px 10px; border-radius:8px; transition:background .15s, color .15s;
+  }
+  nav.crumbs button:hover{color:var(--text); background:var(--surface);}
+  nav.crumbs .current{color:var(--primary-bright); font-weight:600;}
+
+  main{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 5% 80px;}
+
+  /* ---------- Sections ---------- */
+  section{display:none; padding-top:44px; animation:fade .35s ease;}
+  section.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .hero-line{color:var(--text-muted); font-size:1.02rem; max-width:520px; margin-top:10px; line-height:1.55;}
+  .section-head h2{font-size:2.1rem; font-weight:700; letter-spacing:-0.5px;}
+
+  /* ---------- Dashboard tiles ---------- */
+  .tiles{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    grid-template-rows:auto auto;
+    gap:16px;
+    margin-top:36px;
+  } 
+  .tile{
+    position:relative; overflow:hidden;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:26px;
+    cursor:pointer;
+    text-align:left;
+    color:var(--text);
+    display:flex; flex-direction:column; justify-content:space-between;
+    min-height:150px;
+    transition:transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .tile:hover{transform:translateY(-3px); border-color:var(--primary); background:var(--surface-hover);}
+  .tile:focus-visible{outline:2px solid var(--primary-bright); outline-offset:3px;}
+  .tile .icon{width:30px; height:30px; color:var(--primary-bright); margin-bottom:22px;}
+  .tile h3{font-size:1.2rem; font-weight:600;}
+  .tile p{color:var(--text-muted); font-size:0.86rem; margin-top:4px;}
+  .tile.wide{grid-column:span 3;}
+  .tile.narrow{grid-column:span 2;}
+  .tile.feature{
+    grid-column:span 6;
+    background:linear-gradient(120deg, rgba(139,92,246,0.16), rgba(217,70,239,0.10));
+    border-color:rgba(217,70,239,0.4);
+    min-height:130px; flex-direction:row; align-items:center; justify-content:space-between;
+  }
+  .tile.feature .icon{margin-bottom:0; width:34px; height:34px; color:var(--accent);}
+  .tile.feature .cta-arrow{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  @media(max-width:820px){
+    .tiles{grid-template-columns:repeat(2,1fr);}
+    .tile.wide,.tile.narrow{grid-column:span 1;}
+    .tile.feature{grid-column:span 2;}
+  }
+
+  /* ---------- Generic content sections ---------- */
+  .grid-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; margin-top:30px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px;}
+  .card h4{font-size:1.05rem; font-weight:600; margin-bottom:6px;}
+  .card p{color:var(--text-muted); font-size:0.88rem; line-height:1.5;}
+  .card .price{color:var(--primary-bright); font-weight:700; font-size:1.05rem; margin-top:12px;}
+  .card .tag{display:inline-block; font-size:0.72rem; color:var(--gold); border:1px solid rgba(224,184,77,0.4); padding:2px 8px; border-radius:999px; margin-top:10px;}
+
+  .event-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 0; border-bottom:1px solid var(--border);
+    gap:16px; flex-wrap:wrap;
+  }
+  .event-row .date-chip{
+    background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px;
+    padding:8px 14px; text-align:center; min-width:64px;
+  }
+  .date-chip .d{font-family:'Bricolage Grotesque',sans-serif; font-size:1.2rem; font-weight:700; line-height:1;}
+  .date-chip .m{font-size:0.68rem; color:var(--text-muted); letter-spacing:0.06em;}
+  .event-info{flex:1; min-width:180px;}
+  .event-info h4{font-size:1.02rem; font-weight:600;}
+  .event-info p{color:var(--text-muted); font-size:0.84rem; margin-top:3px;}
+  .btn-ghost{
+    background:none; border:1px solid var(--border); color:var(--text);
+    padding:9px 16px; border-radius:10px; font:inherit; font-size:0.86rem; cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .btn-ghost:hover{border-color:var(--primary-bright); color:var(--primary-bright);}
+
+  /* ---------- Table reservation / floor plan ---------- */
+  .floor-wrap{
+    margin-top:32px; background:var(--bg-elevated); border:1px solid var(--border);
+    border-radius:20px; padding:28px; position:relative;
+  }
+  .legend{display:flex; gap:22px; margin-bottom:18px; flex-wrap:wrap; font-size:0.84rem; color:var(--text-muted);}
+  .legend .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
+  #floorSvg{width:100%; height:auto; display:block;}
+  .table-shape, .vip-shape{cursor:pointer; transition:opacity .15s;}
+  .table-shape:hover, .vip-shape:hover{opacity:0.85;}
+  .table-shape:focus-visible, .vip-shape:focus-visible{outline:2px solid var(--primary-bright);}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(6,3,12,0.72); backdrop-filter:blur(4px);
+    display:none; align-items:flex-end; justify-content:center; z-index:100;
+  }
+  .overlay.active{display:flex;}
+  @media(min-width:640px){ .overlay{align-items:center;} }
+  .modal{
+    background:var(--bg-elevated); border:1px solid var(--border);
+    border-radius:22px 22px 0 0; width:100%; max-width:460px; max-height:88vh; overflow-y:auto;
+    padding:28px; position:relative; animation:slideUp .3s ease;
+  }
+  @media(min-width:640px){ .modal{border-radius:22px;} }
+  @keyframes slideUp{from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .modal-close{
+    position:absolute; top:20px; right:20px; background:var(--surface); border:1px solid var(--border);
+    width:32px; height:32px; border-radius:50%; color:var(--text-muted); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:1rem;
+  }
+  .modal-close:hover{color:var(--text);}
+  .modal-kicker{color:var(--primary-bright); font-size:0.82rem; font-weight:600; margin-bottom:4px;}
+  .modal h3{font-size:1.4rem; font-weight:700;}
+  .modal .cap{color:var(--text-muted); font-size:0.86rem; margin-top:4px;}
+  .fee-box{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:16px 18px; margin:20px 0;
+  }
+  .fee-box .label{font-size:0.82rem; color:var(--text-muted);}
+  .fee-box .amount{font-family:'Bricolage Grotesque',sans-serif; font-size:1.5rem; font-weight:700; color:var(--gold);}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;}
+  .field input{
+    width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:11px 13px; border-radius:10px; font:inherit; font-size:0.92rem;
+  }
+  .field input:focus{outline:none; border-color:var(--primary-bright);}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .pay-methods{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 22px;}
+  .pay-opt{
+    border:1px solid var(--border); background:var(--surface); border-radius:12px;
+    padding:12px 14px; cursor:pointer; font-size:0.86rem; display:flex; align-items:center; gap:9px;
+  }
+  .pay-opt input{accent-color:var(--primary);}
+  .pay-opt.selected{border-color:var(--primary-bright); background:rgba(139,92,246,0.12);}
+  .confirm-btn{
+    width:100%; padding:14px; border:none; border-radius:12px; font:inherit; font-weight:600; font-size:0.96rem;
+    background:linear-gradient(120deg,var(--primary),var(--accent)); color:#fff; cursor:pointer;
+    transition:filter .15s;
+  }
+  .confirm-btn:hover{filter:brightness(1.08);}
+  .success-view{text-align:center; padding:20px 4px 6px;}
+  .success-view .check{
+    width:56px; height:56px; border-radius:50%; background:rgba(52,211,153,0.15);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 18px; color:var(--success);
+  }
+  .success-view h3{margin-bottom:8px;}
+  .success-view p{color:var(--text-muted); font-size:0.9rem; line-height:1.5;}
+  .success-view .ref{
+    margin-top:18px; background:var(--surface); border:1px dashed var(--border); border-radius:12px;
+    padding:12px; font-family:monospace; font-size:0.85rem; color:var(--primary-bright);
+  }
+
+ .back-dashboard {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50%;
+    font-size: 25px;
+    cursor: pointer;
+    margin: 20px 0;
+    transition: 0.3s ease;
+}
+
+.back-dashboard:hover {
+    background: #a77bdb;
+    border-color: #a77bdb;
+    transform: translateX(-3px);
+}
+
+.back-dashboard span {
+    font-size: 22px;
+    line-height: 14px;
+}
+
+
+  /* MENU - EQUAL SQUARE CARDS */
+  #menu .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+      width: 100%;
+  }
+
+  #menu .grid-cards .card {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 25px;
+      overflow: hidden;
+  }
+
+  #menu .grid-cards .card p {
+      max-width: 100%;
+      overflow-wrap: break-word;
+  }
+
+  @media (max-width: 600px) {
+      #menu .grid-cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+      }
+
+      #menu .grid-cards .card {
+          padding: 15px;
+      }
+  }
+
+
+.floor-date-filter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.floor-date-filter label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.floor-date-filter input {
+    background: #1A0F2E;
+    color: white;
+    border: 1px solid #8B5CF6;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.floor-reservation-label {
+    pointer-events: none;
+    font-family: Inter, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+.floor-reservation-label {
+    pointer-events: none;
+    font-family: Inter, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.is-reserved {
+    cursor: pointer;
+}
+
+
+
+/* RESERVED TABLE POPUP */
+#modal .success-view {
+    background: #1A0F2E;
+    color: #F3EEFB;
+    border-radius: 18px;
+    padding: 30px 24px;
+    text-align: center;
+}
+
+#modal .success-view .check {
+    background: #E0B84D;
+    color: #1A0F2E;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: bold;
+    margin: 0 auto 18px;
+}
+
+#modal .success-view h3 {
+    color: #F3EEFB;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+#modal .success-view .ref {
+    background: #26183D;
+    border: 1px solid #49345F;
+    border-radius: 12px;
+    padding: 18px;
+    color: #F3EEFB;
+}
+
+#modal .success-view .ref p {
+    color: #BCA9D5;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+#modal .success-view .ref strong {
+    color: #E0B84D;
+    font-size: 17px;
+}
+
+/* CUSTOM FLUX ERROR POPUP */
+.error-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 3, 15, 0.85);
+    backdrop-filter: blur(6px);
+    z-index: 99999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.error-popup.show {
+    display: flex;
+}
+
+.error-popup-content {
+    background: linear-gradient(145deg, #241438, #12091F);
+    border: 1px solid #8B5CF6;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    padding: 35px 28px;
+    text-align: center;
+    box-shadow: 0 0 35px rgba(139, 92, 246, 0.25);
+    animation: popupAppear 0.25s ease;
+}
+
+.error-icon {
+    width: 65px;
+    height: 65px;
+    border: 2px solid #E0B84D;
+    border-radius: 50%;
+    color: #E0B84D;
+    font-size: 38px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.error-popup-content h2 {
+    color: #F3EEFB;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.error-popup-content p {
+    color: #BCA9D5;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.error-popup-content button {
+    background: #8B5CF6;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 35px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.error-popup-content button:hover {
+    background: #A78BFA;
+    transform: translateY(-2px);
+}
+
+@keyframes popupAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* FLUX RESERVED TABLE POPUP */
+#modal .success-view {
+    background: linear-gradient(145deg, #251438, #100819);
+    color: #F3EEFB;
+    border: 1px solid rgba(224, 184, 77, 0.55);
+    border-radius: 22px;
+    padding: 35px 28px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.25);
+    animation: fluxPopupIn 0.3s ease;
+}
+
+#modal .success-view .check {
+    background: linear-gradient(135deg, #E0B84D, #B98A28);
+    color: #170D22;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 25px rgba(224, 184, 77, 0.3);
+}
+
+#modal .success-view h3 {
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+#modal .success-view > p {
+    color: #E0B84D !important;
+    font-size: 13px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+#modal .success-view .ref {
+    background: rgba(139, 92, 246, 0.10);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 15px;
+    padding: 22px 15px;
+    margin-top: 22px;
+}
+
+#modal .success-view .ref p {
+    color: #BCA9D5;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+#modal .success-view .ref strong {
+    color: #E0B84D;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+#modal .success-view .confirm-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+#modal .success-view .confirm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+}
+
+@keyframes fluxPopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* FLUX RESERVED POPUP DESIGN */
+
+
+/* FLUX RESERVED POPUP DESIGN */
+#modalBody .flux-reserved-popup {
+    position: relative;
+    width: 100%;
+    max-width: 410px;
+    margin: auto;
+    padding: 40px 28px 30px;
+    background: linear-gradient(145deg, #29163F, #100819);
+    border: 1px solid #E0B84D;
+    border-radius: 22px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 0 40px rgba(139, 92, 246, .35);
+    animation: fluxReservedIn .35s ease;
+}
+
+#modalBody .flux-popup-close {
+    position: absolute;
+    top: 14px;
+    right: 17px;
+    background: transparent;
+    border: none;
+    color: #BCA9D5;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+#modalBody .flux-reserved-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+    border: 2px solid #E0B84D;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #E0B84D;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+#modalBody .flux-popup-tag {
+    color: #BCA9D5;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+#modalBody .flux-reserved-popup h2 {
+    color: white;
+    font-size: 26px;
+    margin-bottom: 18px;
+}
+
+#modalBody .flux-reserved-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #E0B84D;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    padding: 11px 18px;
+    border: 1px solid #80632C;
+    border-radius: 30px;
+}
+
+#modalBody .status-dot {
+    width: 8px;
+    height: 8px;
+    background: #E0B84D;
+    border-radius: 50%;
+}
+
+#modalBody .flux-reserved-details {
+    background: #211333;
+    border: 1px solid #49345F;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 25px;
+}
+
+#modalBody .flux-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+#modalBody .flux-detail-row span {
+    color: #BCA9D5;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+#modalBody .flux-detail-row strong {
+    color: #E0B84D;
+    font-size: 20px;
+}
+
+#modalBody .flux-detail-line {
+    height: 1px;
+    background: #49345F;
+    margin: 18px 0;
+}
+
+#modalBody .flux-popup-button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px;
+    background: linear-gradient(90deg, #8B5CF6, #6D28D9);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+
+@keyframes fluxReservedIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.back-welcome {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #704b91;
+    border-radius: 50%;
+    background: #241538;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 1000;
+    transition: 0.3s;
+}
+
+.back-welcome:hover {
+    background: #704b91;
+    transform: translateX(-3px);
+}
+
+.back-welcome {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #704b91;
+    border-radius: 50%;
+    background: #241538;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 1000;
+}
+
+.back-welcome:hover {
+    background: #704b91;
+}
+
+</style>
+</head>
+<body>
+    <button class="back-welcome" onclick="window.location.href='welcome.html'" aria-label="Back to welcome page">
+    ✕
+</button>
+
+<header>
+    <button class="back-welcome" onclick="window.location.href='welcome.html'" aria-label="Back to welcome page">
+    ←
+</button>
+  <div class="logo">FLUX<span>night experience</span></div>
+  <nav class="crumbs">
+    <button onclick="showSection('dashboard')" id="crumb-dashboard">Dashboard</button>
+    <span id="crumb-sep" style="display:none;">/</span>
+    <button class="current" id="crumb-current" style="display:none;"></button>
+    <button onclick="openPaymentLookup()" class="complete-payment-btn">
+    Complete Payment
+</button>
+  </nav>
+</header>
+
+<main>
+
+    <!-- BACK TO DASHBOARD BUTTON -->
+    <button id="backToDashboard"
+    class="back-dashboard"
+    onclick="showSection('dashboard')"
+    style="display:none;"
+    aria-label="Back to Dashboard">
+    ←
+</button>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="active">
+    <div class="section-head">
+      <h2>Good evening sa imong tanan mga party peeps.</h2>
+      <p class="hero-line">Everything for tonight's party — the menu, what's running, who's playing, what's coming up, and where people are sitting.</p>
+    </div>
+
+    <div class="tiles">
+      <button class="tile feature" onclick="showSection('reservation')">
+        <div>
+          <h3>Table reservation</h3>
+          <p>View the floor, pick a table or VIP couch, lock it in.</p>
+        </div>
+        <span class="cta-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button class="tile wide" onclick="showSection('menu')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <div><h3>Menu</h3><p>Drinks, bottles, coke saka droga</p></div>
+      </button>
+
+      <button class="tile wide" onclick="showSection('promo')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12l-8 8-8-8 8-8z"/><circle cx="12" cy="12" r="2"/></svg>
+        <div><h3>Promo</h3><p>Tonight's offers and bundles</p></div>
+      </button>
+
+      <button class="tile narrow" onclick="showSection('performers')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <div><h3>Performers</h3><p>Who's on the decks</p></div>
+      </button>
+
+      <button class="tile narrow" onclick="showSection('events')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <div><h3>Events</h3><p>This week's lineup</p></div>
+      </button>
+
+      <button class="tile narrow" onclick="showSection('reservation')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <div><h3>Floor plan</h3><p>See who's seated</p></div>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- MENU -->
+  
+
+<section id="menu">
+    <div class="section-head">
+        <h2>Menu</h2>
+        <p class="hero-line">Signature pours and small plates, available at every table here at flux by louieboy.</p>
+    </div>
+
+    <div class="grid-cards" id="menuList"></div>
+</section>
+
+
+<!-- PROMO -->
+<section id="promo">
+    <div class="section-head">
+        <h2>Promo</h2>
+        <p class="hero-line">What's running tonight — ask staff to apply at your table.</p>
+    </div>
+
+    <div class="grid-cards" id="publicPromoList">
+        <div class="card">
+            <p>Loading promos...</p>
+        </div>
+    </div>
+</section>
+
+
+ 
+<!-- PERFORMERS -->
+<section id="performers">
+    <div class="section-head">
+        <h2>Performers</h2>
+        <p class="hero-line">Tonight's lineup on the main floor.</p>
+    </div>
+
+    <div class="grid-cards" id="publicPerformerList">
+        <div class="card">
+            <p>Loading performers...</p>
+        </div>
+    </div>
+</section>
+
+
+ 
+<!-- EVENTS -->
+<section id="events">
+    <div class="section-head">
+        <h2>Events</h2>
+        <p class="hero-line">Coming up this ber months.</p>
+    </div>
+
+    <div style="margin-top:20px;" id="publicEventList">
+        <div class="event-row">
+            <div class="event-info">
+                <p>Loading events...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+  <!-- TABLE RESERVATION -->
+  <section id="reservation">
+    <div class="section-head"><h2>Table reservation</h2><p class="hero-line">Tap a table or VIP couch to see pricing and book it.</p></div>
+
+    <div class="floor-wrap">
+      <div class="floor-date-filter">
+    <label for="floorPlanDate">View reservations for:</label>
+    <input type="date" id="floorPlanDate">
+</div>
+      <div class="legend">
+        <span><span class="dot" style="background:#8B5CF6;"></span>Standard table</span>
+        <span><span class="dot" style="background:#E0B84D;"></span>VIP couch</span>
+        <span><span class="dot" style="background:#3A2A5C;"></span>Dance floor</span>
+      </div>
+
+      
+
+<svg id="floorSvg" viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- Stage -->
+    <rect x="300" y="14" width="200" height="34" rx="8" fill="#1A0F2E" stroke="#8B5CF622"/>
+    <text x="400" y="36" text-anchor="middle" fill="#AC9AC9" font-size="13" font-family="Inter">DJ booth</text>
+
+    <!-- Dance floor -->
+    <rect x="230" y="70" width="340" height="120" rx="16" fill="#180D2C" stroke="#8B5CF633" stroke-dasharray="5 6"/>
+    <text x="400" y="134" text-anchor="middle" fill="#6E5C93" font-size="13" font-family="Inter">Dance floor</text>
+<!-- DYNAMIC TABLES AND VIP SEATS -->
+<g id="dynamicFloorItems"></g>
+
+    <!-- Entrance -->
+    <text x="400" y="448" text-anchor="middle" fill="#6E5C93" font-size="12" font-family="Inter">entrance</text>
+
+</svg>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script>
+  function showErrorPopup(message) {
+    document.getElementById("errorMessage").textContent = message;
+    document.getElementById("errorPopup").classList.add("show");
+}
+
+function closeErrorPopup() {
+    document.getElementById("errorPopup").classList.remove("show");
+}
+
+  let tables = {};
+let customerFloorPlanItems = [];
+
+async function loadCustomerFloorPlanItems() {
+    try {
+        const response = await fetch("/api/floor-plan");
+
+        if (!response.ok) {
+            throw new Error("Unable to load floor plan items.");
+        }
+
+        const items = await response.json();
+
+        customerFloorPlanItems = items;
+
+        tables = {};
+
+        items.forEach(item => {
+            const table = {
+                name: item.DisplayName,
+                kind: item.ItemType,
+                capacity: item.Capacity,
+                fee: Number(item.ReservationFee),
+                note: item.Note || "",
+                guestLimit: Number(item.GuestLimit),
+                tableCode: item.TableCode,
+                itemId: item.ItemID,
+                shapeType: item.ShapeType,
+                positionX: Number(item.PositionX),
+                positionY: Number(item.PositionY),
+                itemWidth: Number(item.ItemWidth),
+                itemHeight: Number(item.ItemHeight)
+            };
+
+            // Use the database table code as the main ID
+            tables[item.TableCode] = table;
+        });
+
+        // Keep the old table IDs working for now
+        const oldTableIds = {
+            "T1": "t1",
+            "T2": "t2",
+            "T3": "t3",
+            "T4": "t4",
+            "VIP-West": "vip-left",
+            "VIP-East": "vip-right"
+        };
+
+        Object.entries(oldTableIds).forEach(([code, oldId]) => {
+            if (tables[code]) {
+                tables[oldId] = tables[code];
+            }
+        });
+
+        console.log("Customer floor plan loaded:", customerFloorPlanItems);
+
+    } catch (error) {
+        console.error("Floor plan loading error:", error);
+    }
+}
+
+  const sectionLabels = {
+    dashboard:'Dashboard', menu:'Menu', promo:'Promo', performers:'Performers',
+    events:'Events', reservation:'Table reservation'
+  };
+
+  
+function showSection(id) {
+    document.querySelectorAll('section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    const selectedSection = document.getElementById(id);
+
+    if (!selectedSection) return;
+
+    selectedSection.classList.add('active');
+    const backButton = document.getElementById('backToDashboard');
+
+if (backButton) {
+    backButton.style.display =
+        id === 'dashboard' ? 'none' : 'inline-flex';
+}
+
+    const sep = document.getElementById('crumb-sep');
+    const cur = document.getElementById('crumb-current');
+
+    if (id === 'dashboard') {
+        sep.style.display = 'none';
+        cur.style.display = 'none';
+    } else {
+        sep.style.display = 'inline';
+        cur.style.display = 'inline';
+        cur.textContent = sectionLabels[id];
+    }
+
+   if (id === "reservation") {
+    loadCustomerFloorPlanItems().then(() => {
+        loadFloorPlanReservations();
+    });
+}
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+  
+function openTable(id) {
+    const t = tables[id];
+
+if (!t) {
+    alert("Table information could not be found. Please refresh the page.");
+    return;
+}
+    const overlay = document.getElementById('overlay');
+    const modal = document.getElementById('modalBody');
+    overlay.classList.add('active');
+
+    const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Manila',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(new Date());
+
+    modal.innerHTML = `
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+
+        <div class="modal-kicker">${t.kind}</div>
+        <h3>${t.name}</h3>
+        <p class="cap">${t.capacity}</p>
+
+        <div class="fee-box">
+            <div>
+                <div class="label">Reservation fee</div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px; max-width:220px;">
+                    ${t.note}
+                </div>
+            </div>
+            <div class="amount">₱${t.fee.toLocaleString()}</div>
+        </div>
+
+    <form id="resForm" onsubmit="return confirmBooking(event, '${id}')">
+
+    <div class="field">
+        <label for="fname">Guest Name</label>
+        <input
+            id="fname"
+            type="text"
+            placeholder="Enter your full name"
+            maxlength="100"
+            required
+        >
+    </div>
+
+    <div class="field">
+        <label for="fguests">Guests</label>
+    <input
+        id="fguests"
+        type="number"
+        min="1"
+        max="${t.guestLimit}"
+        placeholder="Number of guests"
+        required
+    >
+</div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="fdate">Date</label>
+                    <input
+                        id="fdate"
+                        type="date"
+                        min="${today}"
+                        required
+                        onchange="checkReservationDate()"
+                    >
+                    <small id="dateWarning" style="color:#e05252;"></small>
+                </div>
+
+                <div class="field">
+                    <label for="ftime">Time</label>
+                    <input id="ftime" type="time" required>
+                </div>
+            </div>
+
+            <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin:18px 0 4px;">
+    Required Downpayment
+</label>
+
+<div class="pay-methods" id="payMethods">
+    <label class="pay-opt selected" style="cursor:pointer;">
+        <input type="radio" name="pay" value="gcash" checked>
+        <div>
+            <strong>GCash Downpayment</strong>
+            <div style="font-size:1.2rem; font-weight:700; margin-top:5px;">
+                ₱500.00
+            </div>
+            <small>Required to secure your reservation</small>
+        </div>
+    </label>
+</div>
+
+            <button type="submit" class="confirm-btn">
+                Confirm reservation — ₱${t.fee.toLocaleString()}
+            </button>
+        </form>
+    `;
+
+    overlay.classList.add('active');
+    wirePayOptions();
+}
+
+function checkReservationDate() {
+    const date = document.getElementById('fdate');
+    const warning = document.getElementById('dateWarning');
+
+    const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Manila',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(new Date());
+
+    if (date.value && date.value < today) {
+        warning.textContent = 'Invalid date.';
+    } else {
+        warning.textContent = '';
+    }
+}
+
+
+  function payOption(value, label){
+    return `<label class="pay-opt" data-value="${value}">
+      <input type="radio" name="pay" value="${value}" ${value==='gcash' ? 'checked' : ''}>
+      ${label}
+    </label>`;
+  }
+
+  function wirePayOptions(){
+    const opts = document.querySelectorAll('.pay-opt');
+    const mark = () => opts.forEach(o => o.classList.toggle('selected', o.querySelector('input').checked));
+    opts.forEach(o => o.querySelector('input').addEventListener('change', mark));
+    mark();
+  }
+
+async function confirmBooking(e, id) {
+    e.preventDefault();
+
+    const t = tables[id];
+    const modal = document.getElementById('modalBody');
+
+    const name = document.getElementById('fname').value.trim();
+    const date = document.getElementById('fdate').value;
+    const time = document.getElementById('ftime').value;
+    const guests = document.getElementById('fguests').value;
+
+    const selectedPayment = document.querySelector('input[name="pay"]:checked');
+
+    function showWarning(title, message) {
+        modal.innerHTML = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div style="text-align:center; padding:30px 15px;">
+                <h3 style="font-size:24px; margin-bottom:12px;">${title}</h3>
+                <p style="color:var(--text-muted);line-height:1.6;margin-bottom:25px;">
+                    ${message}
+                </p>
+                <button class="confirm-btn" onclick="closeModal()" style="width:100%;">
+                    Okay, Got It
+                </button>
+            </div>
+        `;
+    }
+
+    if (!name || !date || !time || !guests || !selectedPayment) {
+        showWarning("Incomplete Details", "Please complete all reservation details.");
+        return false;
+    }
+
+    const pay = "GCash";
+
+    const tableCodes = {
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "vip-left": "VIP-West",
+        "vip-right": "VIP-East"
+    };
+
+    const tableCode = t.tableCode || tableCodes[id];
+
+    const reservationData = {
+        customerName: name,
+        guestCount: Number(guests),
+        tableCode: tableCode,
+        tableType: t.kind,
+        reservationDate: date,
+        reservationTime: time,
+        reservationFee: t.fee,
+        paymentMethod: pay
+    };
+
+    console.log("BOOKING DEBUG:", {
+    selectedId: id,
+    selectedTable: t.name,
+    tableCode: tableCode,
+    selectedDate: date,
+    selectedTime: time,
+    reservationData: reservationData
+});
+
+    try {
+        const response = await fetch("/api/reservations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(reservationData)
+        });
+
+        const responseText = await response.text();
+
+        let result;
+
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            throw new Error("Invalid server response: " + responseText);
+        }
+
+        if (!response.ok) {
+            if (response.status === 409) {
+                showWarning(
+                    "Table Unavailable",
+                    "This table has already been reserved for this date. Please choose another table or date."
+                );
+                return false;
+            }
+
+            showWarning(
+                "Reservation Failed",
+                result.message || "Unable to complete your reservation."
+            );
+            return false;
+        }
+
+        const ref = result.reservation?.ReferenceNo;
+
+     if (!ref) {
+    throw new Error("Reservation saved, but the reference number was not returned.");
+}
+
+// Refresh floor plan for the selected reservation date
+const floorDate = document.getElementById("floorPlanDate");
+
+if (floorDate) {
+    floorDate.value = date;
+    await loadFloorPlanReservations();
+}
+
+
+modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <div class="success-view">
+
+        <div class="check">✓</div>
+
+        <h3>Reservation Created!</h3>
+
+        <p>
+            ${escapeHTML(name)}, your ${escapeHTML(t.kind)}
+            reservation is temporarily held for
+            ${escapeHTML(date)} at ${escapeHTML(time)}.
+        </p>
+
+        <div class="ref">
+            Reference: ${escapeHTML(ref)}
+        </div>
+
+        <div style="
+    background:rgba(220,160,50,0.12);
+    border:1px solid rgba(220,160,50,0.35);
+    padding:13px;
+    border-radius:10px;
+    margin:15px 0;
+    text-align:left;
+">
+    <strong style="color:#e8bd69;">Important Reminder!</strong>
+    <p style="font-size:13px;line-height:1.6;margin:6px 0 0;">
+        Can't pay right now? You may complete your ₱500 GCash downpayment later.
+        Please save your reservation reference number. Click "Complete Payment"
+        on our website and enter this reference number to continue.
+        You must submit your payment proof within 30 minutes of creating your reservation.
+    </p>
+</div>
+
+        <div style="margin-top:20px;">
+            <h3>GCash Downpayment</h3>
+
+            <div style="font-size:28px;font-weight:700;margin:12px 0;">
+                ₱500.00
+            </div>
+
+            <p>Scan this QR code to pay your downpayment.</p>
+
+            <img
+                src="/images/gcash-qr.jpg"
+                alt="FLUX GCash QR Code"
+                style="width:220px;max-width:100%;
+                display:block;margin:15px auto;border-radius:12px;"
+            >
+
+            <p style="font-size:0.85rem;">
+                Submit your payment within 30 minutes.
+            </p>
+        </div>
+
+        <form id="paymentProofForm"
+            onsubmit="return submitPaymentProof(event, '${escapeHTML(ref)}')"
+            style="text-align:left;margin-top:20px;">
+
+            <h3>Submit Payment Proof</h3>
+
+            <div class="field">
+                <label for="senderName">GCash Account Name</label>
+                <input
+                    id="senderName"
+                    name="senderName"
+                    type="text"
+                    placeholder="Name used to send payment"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="gcashReferenceNumber">GCash Reference Number</label>
+                <input
+                    id="gcashReferenceNumber"
+                    name="gcashReferenceNumber"
+                    type="text"
+                    placeholder="Enter reference number"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="paymentProof">Payment Screenshot</label>
+                <input
+                    id="paymentProof"
+                    name="paymentProof"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    required
+                >
+                <small>JPG, PNG, or WEBP. Maximum 5 MB.</small>
+            </div>
+
+            <button type="submit" class="confirm-btn"
+                style="width:100%;margin-top:18px;">
+                Submit Payment
+            </button>
+
+        </form>
+
+    </div>
+`;
+
+
+
+    } catch (error) {
+        console.error("Reservation error:", error);
+
+        showWarning(
+            "Reservation Response Error",
+            error.message
+        );
+    }
+
+    return false;
+}
+
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[char];
+    });
+}
+
+
+async function submitPaymentProof(event, referenceNo) {
+    event.preventDefault();
+
+    const form = document.getElementById("paymentProofForm");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    const senderName = document.getElementById("senderName").value.trim();
+    const gcashReferenceNumber =
+        document.getElementById("gcashReferenceNumber").value.trim();
+
+    const paymentProof =
+        document.getElementById("paymentProof").files[0];
+
+    if (!senderName || !gcashReferenceNumber || !paymentProof) {
+        alert("Please complete all payment details.");
+        return false;
+    }
+
+    if (paymentProof.size > 5 * 1024 * 1024) {
+        alert("Payment screenshot must not exceed 5 MB.");
+        return false;
+    }
+
+    const formData = new FormData();
+    formData.append("senderName", senderName);
+    formData.append("gcashReferenceNumber", gcashReferenceNumber);
+    formData.append("paymentProof", paymentProof);
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    try {
+        const response = await fetch(
+            `/api/reservations/${encodeURIComponent(referenceNo)}/payment`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Payment submission failed."
+            );
+        }
+
+        document.getElementById("modalBody").innerHTML = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+
+            <div class="success-view">
+                <div class="check">✓</div>
+                <h3>Payment Submitted!</h3>
+
+                <p>Your GCash payment details and screenshot
+                have been submitted successfully.</p>
+
+                <div class="ref">
+                    Reference: ${escapeHTML(referenceNo)}
+                </div>
+
+                <p>
+                    Please wait while our staff verifies your payment.
+                    Your reservation is not yet confirmed.
+                </p>
+
+                <button class="confirm-btn"
+                    onclick="closeModal()"
+                    style="margin-top:20px;">
+                    Done
+                </button>
+            </div>
+        `;
+
+    } catch (error) {
+        alert(error.message);
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Payment";
+    }
+
+    return false;
+}
+
+
+// OPEN PAYMENT LOOKUP POPUP
+function openPaymentLookup() {
+    const overlay = document.getElementById("overlay");
+    const modal = document.getElementById("modalBody");
+
+    modal.innerHTML = `
+        <button class="modal-close" onclick="closeModal()">✕</button>
+
+        <div class="success-view">
+            <h3>Complete Your Payment</h3>
+            <p>Enter your reservation reference number to continue your GCash downpayment.</p>
+
+            <form onsubmit="return findReservationForPayment(event)">
+                <input
+                    type="text"
+                    id="paymentLookupReference"
+                    placeholder="Enter Reservation Reference"
+                    required
+                    style="width:100%;padding:14px;margin:15px 0;border-radius:8px;"
+                >
+
+                <button type="submit" class="confirm-btn" style="width:100%;">
+                    Find Reservation
+                </button>
+            </form>
+
+            <p style="font-size:12px;color:var(--text-muted);margin-top:15px;">
+                Your reservation reference was provided when you created your booking.
+            </p>
+        </div>
+    `;
+
+    overlay.classList.add("active");
+}
+
+// FIND RESERVATION FOR PAYMENT
+async function findReservationForPayment(event) {
+    event.preventDefault();
+
+    const referenceNo = document
+        .getElementById("paymentLookupReference")
+        .value.trim();
+
+    const modal = document.getElementById("modalBody");
+
+    modal.innerHTML = `
+        <div class="success-view">
+            <h3>Checking Reservation...</h3>
+            <p>Please wait.</p>
+        </div>
+    `;
+
+    try {
+        const response = await fetch(
+            `/api/reservations/${encodeURIComponent(referenceNo)}/payment`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to find reservation.");
+        }
+
+        const reservation = result.reservation;
+
+        
+modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <div style="padding:10px 5px;">
+        <div style="text-align:center;margin-bottom:22px;">
+            <div class="check">✓</div>
+            <h3 style="font-size:25px;margin:12px 0 6px;">
+                Reservation Found!
+            </h3>
+            <p style="color:var(--text-muted);font-size:13px;">
+                Your reservation is ready for payment.
+            </p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:18px;">
+            <small style="color:var(--text-muted);">RESERVATION REFERENCE</small>
+            <div style="font-size:17px;font-weight:700;margin-top:6px;overflow-wrap:anywhere;">
+                ${escapeHTML(reservation.ReferenceNo)}
+            </div>
+        </div>
+
+        <div style="text-align:center;background:rgba(255,255,255,0.04);padding:20px;border-radius:12px;margin-bottom:20px;">
+            <small style="color:var(--text-muted);">REQUIRED DOWNPAYMENT</small>
+            <div style="font-size:30px;font-weight:800;margin:8px 0;color:var(--accent);">
+                ₱${Number(reservation.DownpaymentAmount).toFixed(2)}
+            </div>
+
+            <img
+                src="/images/gcash-qr.jpg"
+                alt="GCash QR Code"
+                style="width:220px;max-width:100%;margin:12px auto;display:block;border-radius:10px;"
+            >
+
+            <p style="font-size:12px;color:var(--text-muted);">
+                Scan the QR code to send your downpayment.
+            </p>
+        </div>
+
+        <form id="paymentProofForm"
+            onsubmit="return submitPaymentProof(event, '${escapeHTML(reservation.ReferenceNo)}')">
+
+            <h3 style="font-size:18px;margin-bottom:15px;">
+                Payment Information
+            </h3>
+
+            <div style="margin-bottom:15px;">
+                <label style="display:block;margin-bottom:7px;">GCash Sender Name</label>
+                <input
+                    type="text"
+                    id="senderName"
+                    required
+                    maxlength="100"
+                    placeholder="Enter the name used in GCash"
+                    style="width:100%;"
+                >
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label style="display:block;margin-bottom:7px;">GCash Reference Number</label>
+                <input
+                    type="text"
+                    id="gcashReferenceNumber"
+                    required
+                    maxlength="100"
+                    placeholder="Enter your GCash transaction reference"
+                    style="width:100%;"
+                >
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="display:block;margin-bottom:7px;">Payment Screenshot</label>
+                <input
+                    type="file"
+                    id="paymentProof"
+                    accept="image/png,image/jpeg,image/webp"
+                    required
+                    style="width:100%;"
+                >
+                <small style="color:var(--text-muted);">
+                    Upload a clear screenshot of your GCash payment.
+                </small>
+            </div>
+
+            <button type="submit" class="confirm-btn" style="width:100%;">
+                Submit Payment Proof
+            </button>
+        </form>
+
+        <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:15px;">
+            Your reservation will remain pending until the payment is verified by our staff.
+        </p>
+    </div>
+`;
+
+    } catch (error) {
+        modal.innerHTML = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+
+            <div class="success-view">
+                <h3>Unable to Continue</h3>
+                <p style="color:var(--text-muted);">${escapeHTML(error.message)}</p>
+
+                <button class="confirm-btn" onclick="openPaymentLookup()" style="width:100%;">
+                    Try Again
+                </button>
+            </div>
+        `;
+    }
+
+    return false;
+}
+
+
+function closeModal() {
+    const overlay = document.getElementById('overlay');
+
+    if (overlay) {
+        overlay.classList.remove('active');
+    }
+}
+
+// LOAD MENU ITEMS FROM DATABASE
+async function loadMenu() {
+    const menuList = document.getElementById("menuList");
+
+    if (!menuList) return;
+
+    try {
+        const response = await fetch("/api/menu");
+
+        if (!response.ok) {
+            throw new Error("Unable to load menu items.");
+        }
+
+        const menuItems = await response.json();
+
+        menuList.innerHTML = menuItems.map(item => `
+            <div class="card">
+                <h4>${escapeHTML(item.ItemName)}</h4>
+                <p>${escapeHTML(item.Description || "")}</p>
+                <div class="price">
+                    ₱${Number(item.Price).toLocaleString("en-PH", {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 2
+                    })}
+                </div>
+                <span class="tag">${escapeHTML(item.Category)}</span>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("Menu loading error:", error);
+        menuList.innerHTML = `
+            <p>Unable to load menu items. Please refresh the page.</p>
+        `;
+    }
+}
+
+loadMenu();
+
+
+
+// FLOOR PLAN RESERVATION DISPLAY
+
+const floorTablePositions = {
+    "T1": { id: "floor-t1" },
+    "T2": { id: "floor-t2" },
+    "T3": { id: "floor-t3" },
+    "T4": { id: "floor-t4" },
+    "VIP-West": { id: "floor-vip-left" },
+    "VIP-East": { id: "floor-vip-right" }
+};
+
+function getManilaToday() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+}
+
+function formatFloorDate(value) {
+    if (!value) return "";
+
+    const date = String(value).slice(0, 10);
+    const parts = date.split("-");
+
+    if (parts.length !== 3) return date;
+
+    return `${parts[1]}/${parts[2]}/${parts[0]}`;
+}
+
+// DRAW TABLES AND VIP SEATS FROM DATABASE
+
+function renderCustomerFloorPlan() {
+    const container = document.getElementById("dynamicFloorItems");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    customerFloorPlanItems.forEach(item => {
+        const x = Number(item.PositionX);
+        const y = Number(item.PositionY);
+        const width = Number(item.ItemWidth);
+        const height = Number(item.ItemHeight);
+
+        const isVIP = item.ShapeType === "vip";
+
+        const group = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "g"
+        );
+
+        group.setAttribute(
+            "id",
+            `floor-item-${item.ItemID}`
+        );
+
+        group.setAttribute(
+            "class",
+            isVIP ? "vip-shape" : "table-shape"
+        );
+
+        group.setAttribute("tabindex", "0");
+        group.setAttribute("role", "button");
+        group.setAttribute("aria-label", item.DisplayName);
+
+        group.setAttribute(
+            "onclick",
+            `handleFloorTableClick('${item.TableCode}')`
+        );
+
+        group.setAttribute(
+            "onkeypress",
+            `if(event.key==='Enter')handleFloorTableClick('${item.TableCode}')`
+        );
+
+        if (isVIP) {
+            const rect = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "rect"
+            );
+
+            rect.setAttribute("x", x - width / 2);
+            rect.setAttribute("y", y - height / 2);
+            rect.setAttribute("width", width);
+            rect.setAttribute("height", height);
+            rect.setAttribute("rx", 25);
+            rect.setAttribute("fill", "#3A2A18");
+            rect.setAttribute("stroke", "#E0B84D");
+            rect.setAttribute("stroke-width", "1.5");
+
+            group.appendChild(rect);
+
+        } else {
+            const circle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "circle"
+            );
+
+            circle.setAttribute("cx", x);
+            circle.setAttribute("cy", y);
+            circle.setAttribute("r", Math.min(width, height) / 2);
+            circle.setAttribute("fill", "#20123A");
+            circle.setAttribute("stroke", "#8B5CF6");
+            circle.setAttribute("stroke-width", "1.5");
+
+            group.appendChild(circle);
+        }
+
+        const label = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "text"
+        );
+
+        label.setAttribute("x", x);
+        label.setAttribute("y", y + 5);
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("fill", isVIP ? "#E0B84D" : "#F3EEFB");
+        label.setAttribute("font-size", "13");
+        label.setAttribute("font-weight", "600");
+        label.textContent = item.DisplayName;
+
+        group.appendChild(label);
+        container.appendChild(group);
+    });
+}
+
+async function loadFloorPlanReservations() {
+    const svg = document.getElementById("floorSvg");
+    const dateInput = document.getElementById("floorPlanDate");
+
+    if (!svg || !dateInput) return;
+
+    const selectedDate = dateInput.value;
+
+    try {
+        // Load latest tables from database
+        await loadCustomerFloorPlanItems();
+
+        // Draw all tables and VIP seats
+        renderCustomerFloorPlan();
+
+        // Remove previous reserved styles
+        svg.querySelectorAll(".is-reserved").forEach(element => {
+            element.classList.remove("is-reserved");
+        });
+
+        // Get reservations for selected date
+        const response = await fetch(
+            `/api/reservations/availability?date=${encodeURIComponent(selectedDate)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load reservations.");
+        }
+
+        const reservations = await response.json();
+
+        const activeReservations = reservations.filter(reservation => {
+            const reservationDate =
+                String(reservation.ReservationDate).slice(0, 10);
+
+            return reservationDate === selectedDate &&
+                String(reservation.Status).toLowerCase() !== "cancelled";
+        });
+
+        // Mark matching database tables as reserved
+        activeReservations.forEach(reservation => {
+            const item = customerFloorPlanItems.find(
+                floorItem => floorItem.TableCode === reservation.TableCode
+            );
+
+            if (!item) return;
+
+            const element = document.getElementById(
+                `floor-item-${item.ItemID}`
+            );
+
+            if (element) {
+                element.classList.add("is-reserved");
+            }
+        });
+
+    } catch (error) {
+        console.error("Floor Plan Error:", error);
+    }
+}
+
+// Initialize floor plan date filter
+const floorPlanDate = document.getElementById("floorPlanDate");
+
+if (floorPlanDate) {
+    floorPlanDate.value = getManilaToday();
+
+    floorPlanDate.addEventListener(
+        "change",
+        loadFloorPlanReservations
+    );
+
+    loadFloorPlanReservations();
+}
+
+function formatFloorDate(value) {
+    if (!value) return "";
+
+    const date = String(value).slice(0, 10);
+    const parts = date.split("-");
+
+    if (parts.length !== 3) return date;
+
+    return `${parts[1]}/${parts[2]}/${parts[0]}`;
+}
+
+function formatFloorTime(value) {
+    if (!value) return "";
+
+    const match = String(value).match(/T?(\d{2}):(\d{2})/);
+
+    if (!match) return String(value);
+
+    const hour = Number(match[1]);
+    const minute = match[2];
+
+    const period = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 || 12;
+
+    return `${displayHour}:${minute} ${period}`;
+}
+
+
+async function handleFloorTableClick(tableCode) {
+
+    // FIND THE SELECTED TABLE FROM THE DATABASE
+    const selectedItem = customerFloorPlanItems.find(
+        item => item.TableCode === tableCode
+    );
+
+    if (!selectedItem) {
+        showErrorPopup("Table information could not be found. Please refresh the page.");
+        return;
+    }
+
+    const dateInput = document.getElementById("floorPlanDate");
+    const selectedDate = dateInput
+        ? dateInput.value
+        : getManilaToday();
+
+    try {
+        const response = await fetch(
+            `/api/reservations/availability?date=${encodeURIComponent(selectedDate)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to check reservations.");
+        }
+
+        const reservations = await response.json();
+
+        const existingReservation = reservations.find(reservation =>
+            reservation.TableCode === tableCode &&
+            String(reservation.ReservationDate).slice(0, 10) === selectedDate &&
+            String(reservation.Status).toLowerCase() !== "cancelled"
+        );
+
+        // IF TABLE IS ALREADY RESERVED
+        if (existingReservation) {
+            const date = formatFloorDate(existingReservation.ReservationDate);
+            const time = formatFloorTime(existingReservation.ReservationTime);
+
+            const overlay = document.getElementById("overlay");
+            const modal = document.getElementById("modalBody");
+
+            if (!overlay || !modal) {
+                throw new Error("Reservation popup elements not found.");
+            }
+
+            modal.innerHTML = `
+                <div class="flux-reserved-popup">
+
+                    <button class="flux-popup-close"
+                        onclick="closeModal()">✕</button>
+
+                    <div class="flux-reserved-icon">!</div>
+
+                    <div class="flux-popup-tag">
+                        FLUX NIGHT EXPERIENCE
+                    </div>
+
+                    <h2>${escapeHTML(selectedItem.DisplayName)}</h2>
+
+                    <div class="flux-reserved-status">
+                        <span class="status-dot"></span>
+                        TABLE RESERVED
+                    </div>
+
+                    <div class="flux-reserved-details">
+                        <div class="flux-detail-row">
+                            <span>RESERVATION DATE</span>
+                            <strong>${escapeHTML(date)}</strong>
+                        </div>
+
+                        <div class="flux-detail-line"></div>
+
+                        <div class="flux-detail-row">
+                            <span>RESERVATION TIME</span>
+                            <strong>${escapeHTML(time)}</strong>
+                        </div>
+                    </div>
+
+                    <button class="flux-popup-button"
+                        onclick="closeModal()">CLOSE</button>
+
+                </div>
+            `;
+
+            overlay.classList.add("active");
+            return;
+        }
+
+        // IF TABLE IS AVAILABLE, OPEN ITS RESERVATION FORM
+        openTable(tableCode);
+
+    } catch (error) {
+        console.error("Floor plan error:", error);
+        showErrorPopup("Unable to check table availability. Please try again.");
+    }
+}
+
+// LOAD PROMOS FROM DATABASE
+
+async function loadPublicPromos() {
+    const promoList = document.getElementById("publicPromoList");
+
+    if (!promoList) return;
+
+    try {
+        const response = await fetch("/api/promos");
+
+        if (!response.ok) {
+            throw new Error("Unable to load promos.");
+        }
+
+        const promos = await response.json();
+
+        const activePromos = promos.filter(p =>
+            String(p.Status || "Active").toLowerCase() === "active"
+        );
+
+        promoList.innerHTML = activePromos.length
+            ? activePromos.map(p => `
+               <div class="card">
+    <h4>${escapeHTML(p.PromoTitle)}</h4>
+    <p>${escapeHTML(p.Description || "")}</p>
+    ${p.PromoValue
+    ? `<p><strong>₱${escapeHTML(String(p.PromoValue).replace(/^₱\s*/, ""))}</strong></p>`
+    : ""}
+    ${p.PromoTag
+        ? `<span class="tag">${escapeHTML(p.PromoTag)}</span>`
+        : ""}
+</div>
+            `).join("")
+            : `<div class="card"><p>No promos available right now.</p></div>`;
+
+    } catch (error) {
+        console.error("Promo loading error:", error);
+        promoList.innerHTML =
+            `<div class="card"><p>Unable to load promos.</p></div>`;
+    }
+}
+
+loadPublicPromos();
+
+function formatPerformerTime(value) {
+    if (!value) return "Time not set";
+
+    const parts = String(value).split(":");
+    let hours = Number(parts[0]);
+    const minutes = parts[1] || "00";
+
+    const period = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+}
+
+
+// LOAD PERFORMERS FROM DATABASE
+
+async function loadPublicPerformers() {
+    const performerList = document.getElementById("publicPerformerList");
+
+    if (!performerList) return;
+
+    try {
+        const response = await fetch("/api/performers");
+
+        if (!response.ok) {
+            throw new Error("Unable to load performers.");
+        }
+
+        const performers = await response.json();
+
+        const activePerformers = performers.filter(p =>
+            String(p.Status || "Active").toLowerCase() === "active"
+        );
+
+        performerList.innerHTML = activePerformers.length
+            ? activePerformers.map(p => `
+                <div class="card">
+                    <h4>${escapeHTML(p.PerformerName)}</h4>
+                    <p>${escapeHTML(p.Genre || "Music Performer")}</p>
+                    <p>🕒 ${escapeHTML(formatPerformerTime(p.PerformanceTime))}</p>
+                </div>
+            `).join("")
+            : `<div class="card"><p>No performers available right now.</p></div>`;
+
+    } catch (error) {
+        console.error("Performer loading error:", error);
+        performerList.innerHTML =
+            `<div class="card"><p>Unable to load performers.</p></div>`;
+    }
+}
+
+loadPublicPerformers();
+
+
+// LOAD EVENTS FROM DATABASE
+
+function formatEventDate(value) {
+    const date = new Date(value);
+
+    const day = date.getUTCDate();
+    const month = date.toLocaleString("en-US", {
+        month: "short",
+        timeZone: "UTC"
+    }).toUpperCase();
+
+    return { day, month };
+}
+
+async function loadPublicEvents() {
+    const eventList = document.getElementById("publicEventList");
+
+    if (!eventList) return;
+
+    try {
+        const response = await fetch("/api/events");
+
+        if (!response.ok) {
+            throw new Error("Unable to load events.");
+        }
+
+        const events = await response.json();
+
+        const activeEvents = events.filter(e =>
+            String(e.Status || "Active").toLowerCase() === "active"
+        );
+
+        eventList.innerHTML = activeEvents.length
+            ? activeEvents.map(e => {
+                const date = formatEventDate(e.EventDate);
+
+                return `
+                    <div class="event-row">
+                        <div class="date-chip">
+                            <div class="d">${date.day}</div>
+                            <div class="m">${date.month}</div>
+                        </div>
+
+                        <div class="event-info">
+                            <h4>${escapeHTML(e.EventTitle)}</h4>
+                            <p>
+                                ${escapeHTML(e.EventDescription || "")}
+                                ${e.EventTime
+                                    ? " · " + escapeHTML(formatPerformerTime(String(e.EventTime).slice(0, 5)))
+                                    : ""}
+                            </p>
+                        </div>
+
+                        <button class="btn-ghost"
+                            onclick="showSection('reservation')">
+                            Reserve
+                        </button>
+                    </div>
+                `;
+            }).join("")
+            : `<div class="event-row"><div class="event-info"><p>No upcoming events yet.</p></div></div>`;
+
+    } catch (error) {
+        console.error("Event loading error:", error);
+
+        eventList.innerHTML =
+            `<div class="event-row"><div class="event-info"><p>Unable to load events.</p></div></div>`;
+    }
+}
+
+loadPublicEvents();
+
+
+</script>
+
+<!-- CUSTOM ERROR POPUP -->
+<div id="errorPopup" class="error-popup">
+    <div class="error-popup-content">
+        <div class="error-icon">!</div>
+        <h2>Oops! Something Went Wrong</h2>
+        <p id="errorMessage">
+            Unable to check table availability. Please try again.
+        </p>
+        <button onclick="closeErrorPopup()">OKAY</button>
+    </div>
+</div>
+
+</body>
+</html>

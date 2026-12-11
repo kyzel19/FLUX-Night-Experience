@@ -1,0 +1,3900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLUX | Admin Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0d0815;
+    color: #f5efff;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #170e25;
+    border-right: 1px solid #352044;
+    padding: 28px 18px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    color: #c084fc;
+    font-size: 29px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin: 0 12px 8px;
+}
+
+.subtitle {
+    color: #9b8aaa;
+    font-size: 12px;
+    margin: 0 12px 38px;
+}
+
+.nav-label {
+    color: #806b91;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: 20px 12px 12px;
+}
+
+.nav-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #b9a9c9;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 7px;
+    #logoutBtn {
+    margin-top: auto;
+}
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background: #39234f;
+    color: #d8b4fe;
+}
+
+.sidebar-bottom {
+    margin-top: 45px;
+    border-top: 1px solid #352044;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    display: block;
+    color: #c4a5fd;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 12px;
+}
+
+.main {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 38px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+}
+
+.topbar p {
+    color: #9b8aaa;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.admin-tag {
+    background: #29183a;
+    border: 1px solid #69438c;
+    color: #d8b4fe;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #9b8aaa;
+    font-size: 13px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #21142f, #171020);
+    border: 1px solid #3a2850;
+    border-radius: 14px;
+    padding: 23px;
+}
+
+.stat-icon {
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+.stat-card p {
+    color: #a997b8;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    margin-top: 9px;
+    color: #e9d5ff;
+}
+
+.panel {
+    background: #170e25;
+    border: 1px solid #352044;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.panel-header h3 {
+    font-size: 17px;
+}
+
+button.action {
+    background: #39234f;
+    color: #e9d5ff;
+    border: 1px solid #69438c;
+    padding: 9px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+button.action:hover {
+    background: #69438c;
+}
+
+button.delete {
+    background: #47252e;
+    border-color: #914453;
+    color: #ffb4bd;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    color: #a88cbd;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #39264b;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #2b1d39;
+    font-size: 13px;
+    color: #e3d8ed;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #263d32;
+    color: #8ce5b4;
+    font-size: 11px;
+}
+
+.status.pending {
+    background: #49351f;
+    color: #ffd38a;
+}
+
+.status.cancelled,
+.status.inactive,
+.status.unavailable {
+    background: #47252e;
+    color: #ff9ca8;
+}
+
+.empty {
+    color: #9b8aaa;
+    text-align: center;
+    padding: 25px;
+}
+
+.error {
+    color: #ff9ca8;
+    padding: 15px;
+}
+
+/* POPUP FORM */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.78);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #1b1028;
+    border: 1px solid #69438c;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.modal-header h2 {
+    color: #e9d5ff;
+    font-size: 21px;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #c4a5fd;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    color: #c4b5d0;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    background: #100a19;
+    color: white;
+    border: 1px solid #503567;
+    border-radius: 7px;
+    outline: none;
+    font-family: Arial, sans-serif;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #c084fc;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.modal-actions button {
+    padding: 11px 17px;
+}
+
+.cancel-btn {
+    background: #30223d;
+    color: #ddd;
+    border: 1px solid #59436c;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: #8b5cf6;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.save-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* ADMIN NOTIFICATION */
+
+.flux-notice-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.flux-notice-overlay.show {
+    display: flex;
+}
+
+.flux-notice-box {
+    width: 100%;
+    max-width: 380px;
+    background: #17141d;
+    border: 1px solid #393044;
+    border-radius: 18px;
+    padding: 35px 25px;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0,0,0,.5);
+    animation: fluxNoticePop .25s ease;
+}
+
+.flux-notice-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(65, 190, 125, .15);
+    color: #65d99a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 34px;
+    border: 1px solid rgba(101, 217, 154, .3);
+}
+
+.flux-notice-icon.error {
+    color: #ff8290;
+    background: rgba(255, 100, 120, .12);
+}
+
+.flux-notice-box h3 {
+    color: #fff;
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.flux-notice-box p {
+    color: #aaa3b5;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.flux-notice-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #a77bdb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@keyframes fluxNoticePop {
+    from {
+        opacity: 0;
+        transform: scale(.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* RESERVATION TABLE ALIGNMENT */
+
+#reservations .table-wrap {
+    overflow-x: auto;
+}
+
+#reservations table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+#reservations th,
+#reservations td {
+    padding: 14px 12px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+#reservations td:last-child {
+    text-align: center;
+}
+
+#reservations td .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media(max-width:800px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .main {
+        padding: 22px 15px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* PAYMENT ADMIN POPUP */
+.payment-admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.payment-admin-overlay.show {
+    display: flex;
+}
+
+.payment-admin-box {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #171717;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 22px;
+    color: #fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.payment-admin-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.payment-admin-header h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+}
+
+.payment-admin-header button {
+    background: #292929;
+    border: 1px solid #444;
+    color: #fff;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.payment-admin-header button:hover {
+    background: #444;
+}
+
+.payment-admin-content {
+    color: #ddd;
+    line-height: 1.6;
+}
+
+.payment-admin-content img {
+    display: block;
+    max-width: 100%;
+    max-height: 60vh;
+    margin: 15px auto;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #080808;
+}
+
+.payment-detail-card {
+    background: #222;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 15px;
+}
+
+.payment-detail-card strong {
+    color: #fff;
+}
+
+.payment-admin-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.payment-admin-actions button {
+    flex: 1;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.payment-verify-btn {
+    background: #2e9d67;
+    color: #fff;
+}
+
+.payment-reject-btn {
+    background: #b83e46;
+    color: #fff;
+}
+
+/* CLEAN PAYMENT STATUS LAYOUT */
+.payment-status-cell {
+    min-width: 230px;
+}
+
+.payment-status-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.payment-status-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.payment-status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(220,160,50,0.15);
+    color: #e8bd69;
+}
+
+.payment-info {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #aaa;
+    overflow-wrap: anywhere;
+}
+
+.payment-info strong {
+    color: #eee;
+}
+
+.payment-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.payment-buttons button {
+    border: 0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.payment-view-btn {
+    background: #343c50;
+    color: #fff;
+}
+
+.payment-verify-table-btn {
+    background: #267a50;
+    color: #fff;
+}
+
+.payment-reject-table-btn {
+    background: #873b42;
+    color: #fff;
+}
+
+.payment-empty-status {
+    color: #aaa;
+    font-size: 12px;
+}
+
+/* =================================
+   FLUX FLOOR PLAN FORM
+================================= */
+
+.floor-form {
+    color: #f5f1eb;
+}
+
+.floor-form-intro {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    margin-bottom: 22px;
+    background: rgba(190, 145, 83, 0.10);
+    border: 1px solid rgba(190, 145, 83, 0.25);
+    border-radius: 12px;
+}
+
+.floor-form-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: rgba(190, 145, 83, 0.18);
+    color: #d8b477;
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+.floor-form-intro h3 {
+    margin: 0 0 5px;
+    color: #e4c28b;
+    font-size: 16px;
+}
+
+.floor-form-intro p {
+    margin: 0;
+    color: #aaa39a;
+    font-size: 12px;
+}
+
+.floor-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.floor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.floor-field.full {
+    grid-column: 1 / -1;
+}
+
+.floor-field label {
+    color: #d8c9b5;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.floor-field input,
+.floor-field select,
+.floor-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    color: #f5f1eb;
+    background: #171717;
+    border: 1px solid #39332d;
+    border-radius: 8px;
+    outline: none;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.floor-field input:focus,
+.floor-field select:focus,
+.floor-field textarea:focus {
+    border-color: #c49a5a;
+    box-shadow: 0 0 0 3px rgba(196, 154, 90, 0.12);
+}
+
+.floor-field select {
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.floor-field select option {
+    color: #f5f1eb;
+    background: #171717;
+}
+
+.floor-field textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.floor-field input::placeholder,
+.floor-field textarea::placeholder {
+    color: #77716a;
+}
+
+@media (max-width: 600px) {
+    .floor-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .floor-field.full {
+        grid-column: auto;
+    }
+}
+
+/* FLUX SUCCESS POPUP */
+
+#floorSuccessPopup {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(7px);
+}
+
+.floor-success-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 35px 28px;
+    text-align: center;
+    color: #f5f1eb;
+    background: #191715;
+    border: 1px solid rgba(196, 154, 90, 0.4);
+    border-radius: 18px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+    animation: floorPopupIn 0.25s ease;
+}
+
+.floor-success-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    color: #d8b477;
+    background: rgba(196, 154, 90, 0.15);
+    border: 1px solid rgba(196, 154, 90, 0.4);
+    border-radius: 50%;
+    font-size: 32px;
+}
+
+.floor-success-card h2 {
+    margin: 0 0 10px;
+    color: #e4c28b;
+    font-size: 21px;
+}
+
+.floor-success-card p {
+    margin: 0 0 24px;
+    color: #aaa39a;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.floor-success-card button {
+    width: 100%;
+    padding: 12px;
+    color: #17130e;
+    background: linear-gradient(135deg, #e2c28c, #b78b4e);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.floor-success-card button:hover {
+    filter: brightness(1.1);
+}
+
+@keyframes floorPopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ADMIN FLOOR PLAN EDITOR */
+
+.admin-floor-editor {
+    margin: 20px 0;
+    padding: 20px;
+    background: #111014;
+    border: 1px solid #39303f;
+    border-radius: 14px;
+}
+
+.admin-floor-editor-heading h3 {
+    margin: 0 0 7px;
+    color: #e4c28b;
+    font-size: 17px;
+}
+
+.admin-floor-editor-heading p {
+    margin: 0 0 18px;
+    color: #aaa39a;
+    font-size: 13px;
+}
+
+#adminFloorSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #171020;
+    border: 1px solid #49305f;
+    border-radius: 12px;
+    touch-action: none;
+    user-select: none;
+}
+
+#adminFloorItems g {
+    cursor: grab;
+}
+
+#adminFloorItems g:active {
+    cursor: grabbing;
+}
+
+#adminFloorItems text {
+    pointer-events: none;
+    user-select: none;
+}
+
+.floor-editor-tip {
+    margin: 13px 0 0;
+    color: #b5a58e;
+    font-size: 12px;
+}
+
+
+.floor-editor-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+#saveFloorLayoutBtn,
+#cancelFloorLayoutBtn {
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#saveFloorLayoutBtn {
+    background: #c49a5a;
+    color: #17120c;
+    border: 1px solid #c49a5a;
+}
+
+#cancelFloorLayoutBtn {
+    background: #211c25;
+    color: #e5d9c9;
+    border: 1px solid #514454;
+}
+
+#saveFloorLayoutBtn:hover {
+    background: #dfb875;
+}
+
+#cancelFloorLayoutBtn:hover {
+    background: #352a3b;
+}
+
+
+/* FLUX DELETE CONFIRMATION POPUP */
+.floor-delete-popup {
+    text-align: center;
+    padding: 12px 5px;
+    color: #f5f1eb;
+}
+
+.floor-delete-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(220, 75, 75, .12);
+    border: 1px solid rgba(220, 75, 75, .4);
+    color: #ff7777;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.floor-delete-tag {
+    color: #c49a5a;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.floor-delete-popup h2 {
+    color: #e4c28b;
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.floor-delete-name {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.floor-delete-message {
+    color: #aaa39a;
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 360px;
+    margin: 0 auto 25px;
+}
+
+.floor-delete-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.floor-delete-actions button {
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#confirmDeleteFloorBtn {
+    background: #a83232;
+    border: 1px solid #c94c4c;
+    color: white;
+}
+
+#confirmDeleteFloorBtn:hover {
+    background: #c43c3c;
+}
+
+#confirmDeleteFloorBtn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.floor-delete-actions button:last-child {
+    background: #211c25;
+    border: 1px solid #514454;
+    color: #e5d9c9;
+}
+
+
+/* =====================================
+   FLUX EMPLOYEE MANAGEMENT FORM DESIGN
+===================================== */
+
+#employees .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+    margin-top: 24px;
+}
+
+#employees .form-grid > div {
+    min-width: 0;
+    padding: 22px;
+    background: #170D28;
+    border: 1px solid #38234F;
+    border-radius: 14px;
+}
+
+#employees label {
+    display: block;
+    margin: 15px 0 8px;
+    color: #C4B5FD;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#employees input:not([type="checkbox"]),
+#employees select,
+#employees textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    color: #F5F3FF;
+    background: #0F0818;
+    border: 1px solid #493064;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    color-scheme: dark;
+    box-sizing: border-box;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#employees input::placeholder,
+#employees textarea::placeholder {
+    color: #827397;
+}
+
+#employees input:focus,
+#employees select:focus,
+#employees textarea:focus {
+    border-color: #A78BFA;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, .18);
+}
+
+#employees select option {
+    color: #F5F3FF;
+    background: #170D28;
+}
+
+#employees input[type="date"],
+#employees input[type="time"],
+#employees input[type="datetime-local"] {
+    color-scheme: dark;
+}
+
+#employees textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+#employees .form-grid button {
+    margin-top: 18px;
+}
+
+#employees .panel {
+    overflow-x: auto;
+}
+
+#employees .panel-header p,
+#employees .form-grid p {
+    color: #A99ABF;
+    font-size: 13px;
+}
+
+#employees .action {
+    min-height: 42px;
+    padding: 10px 17px;
+    color: #F5F3FF;
+    background: #38234F;
+    border: 1px solid #7546A5;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+#employees .action:hover {
+    background: #563078;
+    border-color: #A78BFA;
+    transform: translateY(-1px);
+}
+
+#employees .table-wrap {
+    overflow-x: auto;
+}
+
+@media (max-width: 800px) {
+    #employees .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* FLUX CUSTOM NOTIFICATIONS */
+
+.flux-toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(360px, calc(100vw - 32px));
+}
+
+.flux-toast {
+    padding: 16px 18px;
+    background: #20123A;
+    border: 1px solid #7546A5;
+    border-left: 4px solid #A78BFA;
+    border-radius: 12px;
+    color: #F5F3FF;
+    box-shadow: 0 12px 35px rgba(0,0,0,.4);
+    animation: fluxToastIn .25s ease;
+}
+
+.flux-toast.success {
+    border-left-color: #34D399;
+}
+
+.flux-toast.error {
+    border-left-color: #F87171;
+}
+
+.flux-toast-title {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.flux-toast-message {
+    color: #C4B5FD;
+    font-size: 13px;
+}
+
+.flux-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 2, 12, .78);
+    backdrop-filter: blur(6px);
+}
+
+.flux-dialog {
+    width: min(420px, 100%);
+    padding: 26px;
+    background: #170D28;
+    border: 1px solid #7546A5;
+    border-radius: 18px;
+    box-shadow: 0 20px 70px rgba(0,0,0,.55);
+    color: #F5F3FF;
+}
+
+.flux-dialog h3 {
+    margin: 0 0 12px;
+    color: #C4B5FD;
+}
+
+.flux-dialog p {
+    color: #B9A9CC;
+    line-height: 1.6;
+}
+
+.flux-dialog input,
+.flux-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 12px;
+    color: #F5F3FF;
+    background: #0F0818;
+    border: 1px solid #493064;
+    border-radius: 9px;
+    outline: none;
+}
+
+.flux-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.flux-dialog-actions button {
+    padding: 10px 17px;
+    border-radius: 9px;
+    border: 1px solid #7546A5;
+    cursor: pointer;
+    color: #F5F3FF;
+    background: #38234F;
+}
+
+.flux-dialog-actions .primary {
+    background: #7546A5;
+}
+
+@keyframes fluxToastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">FLUX</div>
+    <div class="subtitle">NIGHT EXPERIENCE</div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+        <button class="nav-btn active" data-section="dashboard">▦ Dashboard</button>
+        <button class="nav-btn" data-section="menu">♧ Menu Management</button>
+        <button class="nav-btn" data-section="employees">♙ Employees</button>
+        <button class="nav-btn" data-section="promos">🏷 Promo Management</button>  
+        <button class="nav-btn" data-section="performers">🎧 Performers Management</button>
+        <button class="nav-btn" data-section="events">🎉 Events</button>
+        <button class="nav-btn" data-section="reservations">▣ Reservations</button>
+        <button class="nav-btn" data-section="floorPlan"> Floor Plan</button>
+        <button class="nav-btn" id="logoutBtn">
+     Logout
+</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="customer.html">Back to Website</a>
+    </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p>Welcome to your FLUX administration panel.</p>
+    </div>
+    <div class="admin-tag">● ADMIN PANEL</div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="section active" id="dashboard">
+
+    <div class="section-heading">
+        <h2>Overview</h2>
+        <p>Summary of your FLUX database records.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">🍸</div>
+            <p>Total Menu Items</p>
+            <h2 id="menuCount">-</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <p>Total Employees</p>
+            <h2 id="employeeCount">-</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <p>Total Reservations</p>
+            <h2 id="reservationCount">-</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Recent Reservations</h3>
+            <button class="action" data-section="reservations">View All</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>REFERENCE</th>
+                        <th>CUSTOMER</th>
+                        <th>TABLE</th>
+                        <th>DATE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentReservations">
+                    <tr><td colspan="5" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- MENU MANAGEMENT -->
+
+<section class="section" id="menu">
+
+    <div class="section-heading">
+        <h2>Menu Management</h2>
+        <p>Manage menu items stored in FLUX_DB.</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>All Menu Items</h3>
+
+            <div>
+                <button class="action" id="addMenuBtn">+ Add Item</button>
+                <button class="action" id="refreshMenuBtn">↻ Refresh</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ITEM NAME</th>
+                        <th>DESCRIPTION</th>
+                        <th>CATEGORY</th>
+                        <th>PRICE</th>
+                        <th>AVAILABILITY</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="menuTable">
+                    <tr><td colspan="7" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- EMPLOYEE MANAGEMENT -->
+
+<section class="section" id="employees">
+
+    <div class="section-heading">
+        <h2>Employee Management</h2>
+        <p>Manage FLUX employee records.</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Employee Records</h3>
+
+            <div>
+                <button class="action" id="addEmployeeBtn">+ Add Employee</button>
+                <button class="action" id="refreshEmployeeBtn">↻ Refresh</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>EMPLOYEE NAME</th>
+                        <th>POSITION</th>
+                        <th>ACTIONS</th>
+                        <th>CONTACT</th>
+                        <th>EMAIL</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="employeeTable">
+                    <tr><td colspan="8" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- PROMO MANAGEMENT -->
+
+<section class="section" id="promos">
+
+    <div class="section-heading">
+        <h2>Promo Management</h2>
+        <p>Add, edit, and delete the promos displayed on the FLUX website.</p>
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <h3>All Promos</h3>
+
+            <div>
+                <button class="action" id="addPromoBtn">+ Add Promo</button>
+                <button class="action" id="refreshPromoBtn">↻ Refresh</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>PROMO TITLE</th>
+                        <th>DESCRIPTION</th>
+                        <th>DISCOUNT / PRICE</th>
+                        <th>TAG</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="promoTable">
+                    <tr>
+                        <td colspan="6" class="empty">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PERFORMER MANAGEMENT -->
+
+<section class="section" id="performers">
+
+    <div class="section-heading">
+        <h2>Performer Management</h2>
+        <p>Add, edit, and delete performers and their performance schedules.</p>
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <h3>All Performers</h3>
+
+            <div>
+                <button class="action" id="addPerformerBtn">+ Add Performer</button>
+                <button class="action" id="refreshPerformerBtn">↻ Refresh</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>PERFORMER NAME</th>
+                        <th>GENRE</th>
+                        <th>PERFORMANCE TIME</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="performerTable">
+                    <tr>
+                        <td colspan="5" class="empty">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- EVENT MANAGEMENT -->
+
+<section class="section" id="events">
+
+    <div class="section-heading">
+        <h2>Events</h2>
+        <p>Add, edit, and delete upcoming FLUX events.</p>
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <h3>All Events</h3>
+
+            <div>
+                <button class="action" id="addEventBtn">+ Add Event</button>
+                <button class="action" id="refreshEventBtn">↻ Refresh</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>EVENT TITLE</th>
+                        <th>DESCRIPTION</th>
+                        <th>DATE</th>
+                        <th>TIME</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="eventTable">
+                    <tr>
+                        <td colspan="7" class="empty">Loading events...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- RESERVATION MANAGEMENT -->
+
+<section class="section" id="reservations">
+
+    <div class="section-heading">
+        <h2>Reservation Management</h2>
+        <p>View and manage customer reservations.</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>All Reservations</h3>
+            <button class="action" id="refreshReservationBtn">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>REFERENCE</th>
+                        <th>CUSTOMER</th>
+                        <th>GUESTS</th>
+                        <th>TABLE</th>
+                        <th>DATE</th>
+                        <th>TIME</th>
+                        <th>FEE</th>
+                        <th>PAYMENT</th>
+                        <th>PAYMENT STATUS</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reservationTable">
+                    <tr><td colspan="11" class="empty">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- FLOOR PLAN MANAGEMENT -->
+<section class="section" id="floorPlan">
+
+    <div class="section-heading">
+        <h2>Floor Plan Management</h2>
+        <p>Add, edit, arrange, and manage your tables and VIP seats.</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Manage Floor Plan</h3>
+
+            <div>
+                <button class="action" onclick="loadAdminFloorPlan()">↻ Refresh</button>
+                <button class="action" onclick="openAddFloorItem()">+ Add Table / VIP</button>
+            </div>
+        </div>
+
+        
+<div class="admin-floor-editor">
+    <div class="admin-floor-editor-heading">
+        <h3>Arrange Your Floor Plan</h3>
+        <p>Drag tables and VIP seats to your preferred positions.</p>
+    </div>
+
+    <svg id="adminFloorSvg" viewBox="0 0 800 460">
+        <rect x="0" y="0" width="800" height="460" rx="18"
+            fill="#171020" stroke="#49305f"/>
+
+        <rect x="300" y="25" width="200" height="45" rx="10"
+            fill="#241634" stroke="#49305f"/>
+        <text x="400" y="53" text-anchor="middle"
+            fill="#c5a9df" font-size="16">DJ booth</text>
+
+        <rect x="245" y="100" width="310" height="120" rx="20"
+            fill="#20152f" stroke="#49305f" stroke-dasharray="6 6"/>
+        <text x="400" y="165" text-anchor="middle"
+            fill="#8f78a8" font-size="16">Dance floor</text>
+
+        <g id="adminFloorItems"></g>
+
+        <text x="400" y="440" text-anchor="middle"
+            fill="#8f78a8" font-size="14">ENTRANCE</text>
+    </svg>
+
+   
+<div class="floor-editor-actions">
+    <button type="button" id="saveFloorLayoutBtn"
+        onclick="saveFloorLayout()">
+        ✓ Save Layout
+    </button>
+
+    <button type="button" id="cancelFloorLayoutBtn"
+        onclick="cancelFloorLayout()">
+        Cancel Changes
+    </button>
+</div>
+
+<p class="floor-editor-tip">
+    Drag tables and VIP seats wherever you want, then click Save Layout when finished.
+</p>
+
+</div>
+
+<div id="adminFloorPlanList">
+    <p class="empty">Loading floor plan...</p>
+</div>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+
+<!-- REUSABLE POPUP -->
+
+<div class="modal" id="adminModal">
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Form</h2>
+            <button class="close-btn" type="button" id="closeModalBtn">×</button>
+        </div>
+
+        <form id="modalForm">
+            <div id="modalFields"></div>
+
+            <div class="modal-actions" id="modalActions">
+                <button type="button" class="cancel-btn" id="cancelModalBtn">Cancel</button>
+                <button type="submit" class="save-btn" id="saveModalBtn">Save</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<!-- SUCCESS / ERROR NOTIFICATION -->
+
+<div class="flux-notice-overlay" id="fluxNoticeOverlay">
+    <div class="flux-notice-box">
+
+        <div class="flux-notice-icon" id="fluxNoticeIcon">✓</div>
+
+        <h3 id="fluxNoticeTitle">Changes Saved Successfully!</h3>
+
+        <p id="fluxNoticeMessage">Your changes have been saved.</p>
+
+        <button class="flux-notice-btn" onclick="closeFluxNotice()">
+            Okay
+        </button>
+
+    </div>
+</div>
+
+<script>
+"use strict";
+
+// GENERAL HELPERS
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function statusBadge(value) {
+    const status = String(value || "Unknown");
+    const lower = status.toLowerCase();
+
+    let className = "";
+
+    if (lower === "pending") className = "pending";
+    if (lower === "cancelled") className = "cancelled";
+    if (lower === "inactive") className = "inactive";
+    if (lower === "unavailable") className = "unavailable";
+
+    return `<span class="status ${className}">${escapeHTML(status)}</span>`;
+}
+
+function formatDate(value) {
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return escapeHTML(value);
+
+    return date.toLocaleDateString("en-PH", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+
+function formatTime(value) {
+    if (!value) return "-";
+
+    const parts = String(value).split(":");
+    let hours = Number(parts[0]);
+    const minutes = parts[1] || "00";
+
+    const period = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+}
+
+
+// NOTIFICATION
+
+function showFluxNotice(message, isError = false) {
+    const overlay = document.getElementById("fluxNoticeOverlay");
+    const icon = document.getElementById("fluxNoticeIcon");
+    const title = document.getElementById("fluxNoticeTitle");
+    const text = document.getElementById("fluxNoticeMessage");
+
+    title.textContent = isError
+        ? "Something Went Wrong"
+        : "Changes Saved Successfully!";
+
+    text.textContent = message;
+
+    icon.textContent = isError ? "!" : "✓";
+    icon.classList.toggle("error", isError);
+
+    overlay.classList.add("show");
+}
+
+function closeFluxNotice() {
+    document.getElementById("fluxNoticeOverlay").classList.remove("show");
+}
+
+// SAVE ADMIN DATA
+
+async function saveAdminData(url, method, data, refreshFunction) {
+    try {
+        const response = await fetch(url, {
+            method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            ...(data ? { body: JSON.stringify(data) } : {})
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || result.error || "Request failed.");
+        }
+
+        closeModal();
+
+        await refreshFunction();
+        await loadDashboard();
+
+        showFluxNotice(
+            result.message || "Your changes have been saved successfully!"
+        );
+
+    } catch (error) {
+        console.error(error);
+        showFluxNotice("Error: " + error.message, true);
+    }
+}
+
+function showError(elementId, columns, error) {
+    document.getElementById(elementId).innerHTML =
+        `<tr><td colspan="${columns}" class="error">${escapeHTML(error.message)}</td></tr>`;
+}
+
+// POPUP SYSTEM
+
+const modal = document.getElementById("adminModal");
+const modalForm = document.getElementById("modalForm");
+const modalTitle = document.getElementById("modalTitle");
+const modalFields = document.getElementById("modalFields");
+const modalActions = document.getElementById("modalActions");
+const saveModalBtn = document.getElementById("saveModalBtn");
+
+let modalSubmitAction = null;
+
+function openModal(title, fields, submitAction, buttonText = "Save") {
+    modalTitle.textContent = title;
+    modalFields.innerHTML = fields;
+    modalSubmitAction = submitAction;
+
+    modalActions.style.display = "flex";
+    saveModalBtn.style.display = "inline-block";
+    saveModalBtn.textContent = buttonText;
+    saveModalBtn.classList.remove("delete");
+
+    modal.classList.add("show");
+}
+
+function closeModal() {
+    modal.classList.remove("show");
+    modalForm.reset();
+    modalFields.innerHTML = "";
+    modalSubmitAction = null;
+    saveModalBtn.classList.remove("delete");
+}
+
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+modal.addEventListener("click", function(event) {
+    if (event.target === modal) closeModal();
+});
+
+modalForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!modalSubmitAction) return;
+
+    saveModalBtn.disabled = true;
+    saveModalBtn.textContent = "Saving...";
+
+    try {
+        await modalSubmitAction(new FormData(modalForm));
+    } finally {
+        saveModalBtn.disabled = false;
+        saveModalBtn.textContent = "Save";
+    }
+});
+
+function field(label, name, value = "", type = "text", required = true) {
+    return `
+        <div class="form-group">
+            <label for="${name}">${label}</label>
+            <input
+                id="${name}"
+                name="${name}"
+                type="${type}"
+                value="${escapeHTML(value)}"
+                ${required ? "required" : ""}
+                ${type === "number" ? 'min="0" step="0.01"' : ""}
+            >
+        </div>
+    `;
+}
+
+function textAreaField(label, name, value = "") {
+    return `
+        <div class="form-group">
+            <label for="${name}">${label}</label>
+            <textarea id="${name}" name="${name}">${escapeHTML(value)}</textarea>
+        </div>
+    `;
+}
+
+function selectField(label, name, value, options) {
+    return `
+        <div class="form-group">
+            <label for="${name}">${label}</label>
+            <select id="${name}" name="${name}" required>
+                ${options.map(option => `
+                    <option value="${option}" ${option === value ? "selected" : ""}>
+                        ${option}
+                    </option>
+                `).join("")}
+            </select>
+        </div>
+    `;
+}
+
+function showDeleteConfirmation(message, deleteAction) {
+    modalTitle.textContent = "Confirm Delete";
+
+    modalFields.innerHTML = `
+        <p style="color:#c4b5d0;line-height:1.6">${escapeHTML(message)}</p>
+    `;
+
+    modalActions.style.display = "flex";
+    saveModalBtn.style.display = "inline-block";
+    saveModalBtn.textContent = "Delete";
+    saveModalBtn.classList.add("delete");
+
+    modal.classList.add("show");
+
+    modalSubmitAction = async function() {
+        await deleteAction();
+    };
+}
+
+// MENU MANAGEMENT
+
+async function loadMenu() {
+    try {
+        const items = await getData("/api/menu");
+
+        document.getElementById("menuCount").textContent = items.length;
+
+        document.getElementById("menuTable").innerHTML = items.length
+            ? items.map(item => `
+                <tr>
+                    <td>${escapeHTML(item.MenuID)}</td>
+                    <td><strong>${escapeHTML(item.ItemName)}</strong></td>
+                    <td>${escapeHTML(item.Description)}</td>
+                    <td>${escapeHTML(item.Category)}</td>
+                    <td>₱${Number(item.Price).toLocaleString("en-PH")}</td>
+                    <td>${statusBadge(item.Availability)}</td>
+                    <td>
+                        <button class="action" data-action="edit-menu" data-id="${Number(item.MenuID)}">Edit</button>
+                        <button class="action delete" data-action="delete-menu" data-id="${Number(item.MenuID)}">Delete</button>
+                    </td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="7" class="empty">No menu items found.</td></tr>`;
+
+    } catch (error) {
+        showError("menuTable", 7, error);
+    }
+}
+
+function addMenu() {
+    openModal("Add Menu Item", `
+        ${field("Item Name", "itemName")}
+        ${textAreaField("Description", "description")}
+        ${field("Category", "category")}
+        ${field("Price (₱)", "price", "", "number")}
+    `, async function(data) {
+        await saveAdminData("/api/menu", "POST", {
+            itemName: data.get("itemName"),
+            description: data.get("description"),
+            category: data.get("category"),
+            price: Number(data.get("price"))
+        }, loadMenu);
+    });
+}
+
+async function editMenu(id) {
+    try {
+        const items = await getData("/api/menu");
+        const item = items.find(x => Number(x.MenuID) === id);
+
+        if (!item) {
+            alert("Menu item not found. It may be unavailable.");
+            return;
+        }
+
+        openModal("Edit Menu Item", `
+            ${field("Item Name", "itemName", item.ItemName)}
+            ${textAreaField("Description", "description", item.Description)}
+            ${field("Category", "category", item.Category)}
+            ${field("Price (₱)", "price", item.Price, "number")}
+            ${selectField("Availability", "availability", item.Availability, ["Available", "Unavailable"])}
+        `, async function(data) {
+            await saveAdminData(`/api/menu/${id}`, "PUT", {
+                itemName: data.get("itemName"),
+                description: data.get("description"),
+                category: data.get("category"),
+                price: Number(data.get("price")),
+                availability: data.get("availability")
+            }, loadMenu);
+        });
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+function deleteMenu(id) {
+    showDeleteConfirmation(
+        "Are you sure you want to delete this menu item?",
+        async function() {
+            await saveAdminData(`/api/menu/${id}`, "DELETE", null, loadMenu);
+        }
+    );
+}
+
+// EMPLOYEE MANAGEMENT
+
+async function loadEmployees() {
+    try {
+        const employees = await getData("/api/employees");
+
+        document.getElementById("employeeCount").textContent = employees.length;
+
+        document.getElementById("employeeTable").innerHTML = employees.length
+            ? employees.map(employee => `
+                <tr>
+                    <td>${escapeHTML(employee.EmployeeID)}</td>
+                    <td><strong>${escapeHTML(employee.EmployeeName)}</strong></td>
+                    <td>${escapeHTML(employee.Position || "N/A")}</td>
+                    <td>${escapeHTML(employee.ContactNumber || "N/A")}</td>
+                    <td>${escapeHTML(employee.Email || "N/A")}</td>
+                    <td>${statusBadge(employee.Status)}</td>
+                    <td>
+                        <button
+                            class="action"
+                            data-action="edit-employee"
+                            data-id="${Number(employee.EmployeeID)}">
+                            Edit
+                        </button>
+
+                        <button
+                            class="action delete"
+                            data-action="delete-employee"
+                            data-id="${Number(employee.EmployeeID)}">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join("")
+            : `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No employees found.
+                    </td>
+                </tr>
+            `;
+
+    } catch (error) {
+        showError("employeeTable", 7, error);
+    }
+}
+
+function addEmployee() {
+    openModal("Add Employee", `
+        ${field("Employee Name", "employeeName")}
+        ${field("Position", "position")}
+        ${field("Contact Number", "contactNumber", "", "tel", false)}
+        ${field("Email Address", "email", "", "email", false)}
+    `, async function(data) {
+        await saveAdminData("/api/employees", "POST", {
+            employeeName: data.get("employeeName"),
+            position: data.get("position"),
+            contactNumber: data.get("contactNumber"),
+            email: data.get("email")
+        }, loadEmployees);
+    });
+}
+
+async function editEmployee(id) {
+    try {
+        const employees = await getData("/api/employees");
+        const employee = employees.find(x => Number(x.EmployeeID) === id);
+
+        if (!employee) {
+            alert("Employee not found. The employee may be inactive.");
+            return;
+        }
+
+        openModal("Edit Employee", `
+            ${field("Employee Name", "employeeName", employee.EmployeeName)}
+            ${field("Position", "position", employee.Position)}
+            ${field("Contact Number", "contactNumber", employee.ContactNumber || "", "tel", false)}
+            ${field("Email Address", "email", employee.Email || "", "email", false)}
+            ${selectField("Status", "status", employee.Status, ["Active", "Inactive"])}
+        `, async function(data) {
+            await saveAdminData(`/api/employees/${id}`, "PUT", {
+                employeeName: data.get("employeeName"),
+                position: data.get("position"),
+                contactNumber: data.get("contactNumber"),
+                email: data.get("email"),
+                status: data.get("status")
+            }, loadEmployees);
+        });
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+function deleteEmployee(id) {
+    showDeleteConfirmation(
+        "Are you sure you want to delete this employee?",
+        async function() {
+            await saveAdminData(`/api/employees/${id}`, "DELETE", null, loadEmployees);
+        }
+    );
+}
+
+
+// SAVE EMPLOYEE LOGIN ACCOUNT
+async function saveEmployeeAccount() {
+    const employeeId = document.getElementById("accountEmployeeSelect").value;
+    const username = document.getElementById("employeeUsername").value.trim();
+    const password = document.getElementById("employeePassword").value;
+    const dailyRate = Number(document.getElementById("employeeDailyRate").value);
+
+    if (!employeeId || !username || !password || !dailyRate) {
+        fluxToast("Please complete all employee account fields.", "error");
+        return;
+    }
+
+    if (dailyRate <= 0) {
+        fluxToast("Daily salary must be greater than zero.", "error");
+        return;
+    }
+
+    try {
+        await saveAdminData(
+            `/api/admin/employees/${employeeId}/account`,
+            "POST",
+            { username, password, dailyRate },
+            async function() {
+                document.getElementById("employeeUsername").value = "";
+                document.getElementById("employeePassword").value = "";
+                document.getElementById("employeeDailyRate").value = "";
+
+                await loadEmployees();
+                fluxToast("Employee account saved successfully!", "success");
+            }
+        );
+    } catch (error) {
+        fluxToast("Unable to save employee account: " + error.message, "error");
+    }
+}
+
+
+// =====================================
+// FLUX CUSTOM NOTIFICATION SYSTEM
+// =====================================
+
+function fluxToast(message, type = "success", title = "") {
+    let container = document.querySelector(".flux-toast-container");
+
+    if (!container) {
+        container = document.createElement("div");
+        container.className = "flux-toast-container";
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement("div");
+    toast.className = `flux-toast ${type}`;
+
+    const heading = document.createElement("div");
+    heading.className = "flux-toast-title";
+    heading.textContent = title || (
+        type === "success" ? "FLUX Success" : "FLUX Notification"
+    );
+
+    const content = document.createElement("div");
+    content.className = "flux-toast-message";
+    content.textContent = message;
+
+    toast.append(heading, content);
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(20px)";
+
+        setTimeout(() => toast.remove(), 250);
+    }, 3500);
+}
+
+
+// CUSTOM CONFIRMATION MODAL
+function fluxConfirm(message, title = "Confirm Action") {
+    return new Promise(resolve => {
+        const overlay = document.createElement("div");
+        overlay.className = "flux-dialog-overlay";
+
+        const dialog = document.createElement("div");
+        dialog.className = "flux-dialog";
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+
+        const content = document.createElement("p");
+        content.textContent = message;
+
+        const actions = document.createElement("div");
+        actions.className = "flux-dialog-actions";
+
+        const cancel = document.createElement("button");
+        cancel.textContent = "Cancel";
+
+        const confirm = document.createElement("button");
+        confirm.className = "primary";
+        confirm.textContent = "Confirm";
+
+        actions.append(cancel, confirm);
+        dialog.append(heading, content, actions);
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+
+        function close(result) {
+            overlay.remove();
+            resolve(result);
+        }
+
+        cancel.addEventListener("click", () => close(false));
+        confirm.addEventListener("click", () => close(true));
+
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) close(false);
+        });
+    });
+}
+
+
+// CUSTOM INPUT PROMPT
+function fluxPrompt(message, title = "Enter Details") {
+    return new Promise(resolve => {
+        const overlay = document.createElement("div");
+        overlay.className = "flux-dialog-overlay";
+
+        const dialog = document.createElement("div");
+        dialog.className = "flux-dialog";
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+
+        const content = document.createElement("p");
+        content.textContent = message;
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Enter your remarks...";
+        textarea.rows = 3;
+
+        const actions = document.createElement("div");
+        actions.className = "flux-dialog-actions";
+
+        const cancel = document.createElement("button");
+        cancel.textContent = "Cancel";
+
+        const submit = document.createElement("button");
+        submit.className = "primary";
+        submit.textContent = "Continue";
+
+        actions.append(cancel, submit);
+        dialog.append(heading, content, textarea, actions);
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+
+        textarea.focus();
+
+        function close(value) {
+            overlay.remove();
+            resolve(value);
+        }
+
+        cancel.addEventListener("click", () => close(null));
+        submit.addEventListener("click", () => close(textarea.value));
+
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) close(null);
+        });
+    });
+}
+
+// PROMO MANAGEMENT
+
+async function loadPromos() {
+    try {
+        const promos = await getData("/api/promos");
+
+        document.getElementById("promoTable").innerHTML = promos.length
+            ? promos.map(p => `
+                <tr>
+                    <td>${escapeHTML(p.PromoID)}</td>
+                    <td><strong>${escapeHTML(p.PromoTitle)}</strong></td>
+                    <td>${escapeHTML(p.Description)}</td>
+                    <td>${escapeHTML(p.PromoValue)}</td>
+                    <td>${escapeHTML(p.PromoTag || "-")}</td>
+                    <td>
+                        <button class="action" data-action="edit-promo" data-id="${Number(p.PromoID)}">Edit</button>
+                        <button class="action delete" data-action="delete-promo" data-id="${Number(p.PromoID)}">Delete</button>
+                    </td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="6" class="empty">No promos found.</td></tr>`;
+
+    } catch (error) {
+        showError("promoTable", 6, error);
+    }
+}
+
+function addPromo() {
+    openModal("Add Promo", `
+        ${field("Promo Title", "promoTitle")}
+        ${textAreaField("Description", "description")}
+        ${field("Discount / Price", "promoValue", "", "text", false)}
+        ${field("Promo Tag", "promoTag", "", "text", false)}
+    `, async function(data) {
+        await saveAdminData("/api/promos", "POST", {
+            promoTitle: data.get("promoTitle"),
+            description: data.get("description"),
+            promoValue: data.get("promoValue"),
+            promoTag: data.get("promoTag")
+        }, loadPromos);
+    });
+}
+
+async function editPromo(id) {
+    try {
+        const promos = await getData("/api/promos");
+        const p = promos.find(x => Number(x.PromoID) === id);
+
+        if (!p) {
+            throw new Error("Promo not found.");
+        }
+
+        openModal("Edit Promo", `
+            ${field("Promo Title", "promoTitle", p.PromoTitle)}
+            ${textAreaField("Description", "description", p.Description)}
+            ${field("Discount / Price", "promoValue", p.PromoValue || "", "text", false)}
+            ${field("Promo Tag", "promoTag", p.PromoTag || "", "text", false)}
+        `, async function(data) {
+            await saveAdminData(`/api/promos/${id}`, "PUT", {
+                promoTitle: data.get("promoTitle"),
+                description: data.get("description"),
+                promoValue: data.get("promoValue"),
+                promoTag: data.get("promoTag"),
+                status: p.Status || "Active"
+            }, loadPromos);
+        });
+
+    } catch (error) {
+        showFluxNotice(error.message, true);
+    }
+}
+
+function deletePromo(id) {
+    showDeleteConfirmation(
+        "Are you sure you want to delete this promo?",
+        async function() {
+            await saveAdminData(`/api/promos/${id}`, "DELETE", null, loadPromos);
+        }
+    );
+}
+
+
+// PERFORMER MANAGEMENT
+
+
+function formatPerformerTime(value) {
+    if (!value) return "-";
+
+    const parts = String(value).split(":");
+    let hours = Number(parts[0]);
+    const minutes = parts[1] || "00";
+
+    const period = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+}
+
+
+function formatReservationTime(value) {
+    if (!value) return "-";
+
+    const parts = String(value).split(":");
+    let hours = Number(parts[0]);
+    const minutes = parts[1] || "00";
+
+    const period = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+}
+
+
+
+async function loadPerformers() {
+    try {
+        const performers = await getData("/api/performers");
+
+        document.getElementById("performerTable").innerHTML = performers.length
+            ? performers.map(p => `
+                <tr>
+                    <td>${escapeHTML(p.PerformerID)}</td>
+                    <td><strong>${escapeHTML(p.PerformerName)}</strong></td>
+                    <td>${escapeHTML(p.Genre || "-")}</td>
+                    <td>${escapeHTML(formatPerformerTime(p.PerformanceTime))}</td>
+                    <td>
+                        <button class="action" data-action="edit-performer" data-id="${Number(p.PerformerID)}">Edit</button>
+                        <button class="action delete" data-action="delete-performer" data-id="${Number(p.PerformerID)}">Delete</button>
+                    </td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="5" class="empty">No performers found.</td></tr>`;
+
+    } catch (error) {
+        showError("performerTable", 5, error);
+    }
+}
+
+function addPerformer() {
+    openModal("Add Performer", `
+        ${field("Performer Name", "performerName")}
+        ${field("Music Genre", "genre")}
+        ${field("Performance Time", "performanceTime", "", "text")}
+    `, async function(data) {
+        await saveAdminData("/api/performers", "POST", {
+            performerName: data.get("performerName"),
+            genre: data.get("genre"),
+            performanceTime: data.get("performanceTime")
+        }, loadPerformers);
+    });
+}
+
+async function editPerformer(id) {
+    try {
+        const performers = await getData("/api/performers");
+        const p = performers.find(x => Number(x.PerformerID) === id);
+
+        if (!p) {
+            throw new Error("Performer not found.");
+        }
+
+        openModal("Edit Performer", `
+            ${field("Performer Name", "performerName", p.PerformerName)}
+            ${field("Music Genre", "genre", p.Genre || "")}
+            ${field("Performance Time", "performanceTime", p.PerformanceTime || "", "text")}
+            ${selectField("Status", "status", p.Status || "Active", ["Active", "Inactive"])}
+        `, async function(data) {
+            await saveAdminData(`/api/performers/${id}`, "PUT", {
+                performerName: data.get("performerName"),
+                genre: data.get("genre"),
+                performanceTime: data.get("performanceTime"),
+                status: data.get("status")
+            }, loadPerformers);
+        });
+
+    } catch (error) {
+        showFluxNotice(error.message, true);
+    }
+}
+
+function deletePerformer(id) {
+    showDeleteConfirmation(
+        "Are you sure you want to delete this performer?",
+        async function() {
+            await saveAdminData(`/api/performers/${id}`, "DELETE", null, loadPerformers);
+        }
+    );
+}
+
+
+// EVENTS MANAGEMENT
+
+async function loadEvents() {
+    try {
+        const events = await getData("/api/events");
+
+        document.getElementById("eventTable").innerHTML = events.length
+            ? events.map(e => `
+                <tr>
+                    <td>${escapeHTML(e.EventID)}</td>
+                    <td><strong>${escapeHTML(e.EventTitle)}</strong></td>
+                    <td>${escapeHTML(e.EventDescription || "-")}</td>
+                    <td>${formatDate(e.EventDate)}</td>
+                    <td>${formatTime(e.EventTime)}</td>
+                    <td>
+                        <button class="action" data-action="edit-event" data-id="${Number(e.EventID)}">Edit</button>
+                        <button class="action delete" data-action="delete-event" data-id="${Number(e.EventID)}">Delete</button>
+                    </td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="7" class="empty">No events found.</td></tr>`;
+
+    } catch (error) {
+        showError("eventTable", 7, error);
+    }
+}
+
+function setEventDateMinimum() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    const todayDate = `${year}-${month}-${day}`;
+
+    const dateInput = document.querySelector('[name="eventDate"]');
+
+    if (dateInput) {
+        dateInput.min = todayDate;
+    }
+}
+
+function addEvent() {
+    openModal("Add Event", `
+        ${field("Event Title", "eventTitle")}
+        ${textAreaField("Description", "eventDescription")}
+        ${field("Event Date", "eventDate", "", "date")}
+        ${field("Event Time", "eventTime", "", "time")}
+       `, async function(data) {
+        await saveAdminData("/api/events", "POST", {
+            eventTitle: data.get("eventTitle"),
+            eventDescription: data.get("eventDescription"),
+            eventDate: data.get("eventDate"),
+            eventTime: data.get("eventTime"),
+        }, loadEvents);
+       });
+
+    setEventDateMinimum();
+}
+
+async function editEvent(id) {
+    try {
+        const events = await getData("/api/events");
+        const e = events.find(x => Number(x.EventID) === id);
+
+        if (!e) {
+            throw new Error("Event not found.");
+        }
+
+        const eventDate = String(e.EventDate).slice(0, 10);
+        const eventTime = e.EventTime
+            ? String(e.EventTime).slice(0, 5)
+            : "";
+
+        openModal("Edit Event", `
+            ${field("Event Title", "eventTitle", e.EventTitle)}
+            ${textAreaField("Description", "eventDescription", e.EventDescription || "")}
+            ${field("Event Date", "eventDate", eventDate, "date")}
+            ${field("Event Time", "eventTime", eventTime, "time")}
+            ${selectField("Status", "status", e.Status || "Active", ["Active", "Inactive"])}
+        `, async function(data) {
+            await saveAdminData(`/api/events/${id}`, "PUT", {
+                eventTitle: data.get("eventTitle"),
+                eventDescription: data.get("eventDescription"),
+                eventDate: data.get("eventDate"),
+                eventTime: data.get("eventTime"),
+                status: data.get("status")
+            }, loadEvents);
+               });
+
+        setEventDateMinimum();
+
+    } catch (error) {
+        showFluxNotice(error.message, true);
+    }
+}
+
+function deleteEvent(id) {
+    showDeleteConfirmation(
+        "Are you sure you want to delete this event?",
+        async function() {
+            await saveAdminData(`/api/events/${id}`, "DELETE", null, loadEvents);
+        }
+    );
+}
+
+
+// RESERVATIONS
+
+async function getData(endpoint) {
+    const response = await fetch(endpoint);
+
+    if (!response.ok) {
+        throw new Error("Unable to load data from " + endpoint);
+    }
+
+    return await response.json();
+}
+
+
+async function loadReservations() {
+    try {
+        const reservations = await getData("/api/reservations");
+
+        document.getElementById("reservationCount").textContent =
+            reservations.length;
+
+        document.getElementById("reservationTable").innerHTML =
+            reservations.map(reservation => {
+                const paymentStatus =
+                    reservation.PaymentStatus || "Not Submitted";
+
+                const referenceNo = escapeHTML(reservation.ReferenceNo);
+
+                let paymentContent = `
+                    <div class="payment-status-card">
+                        <div class="payment-status-top">
+                            <span class="payment-status-badge">
+                                ${escapeHTML(paymentStatus)}
+                            </span>
+                        </div>
+                        <span class="payment-empty-status">
+                            No payment proof submitted.
+                        </span>
+                    </div>
+                `;
+
+                if (paymentStatus === "Submitted") {
+                    paymentContent = `
+                        <div class="payment-status-card">
+
+                            <div class="payment-status-top">
+                                <span class="payment-status-badge">
+                                    PAYMENT SUBMITTED
+                                </span>
+                            </div>
+
+                            <div class="payment-info">
+                                <div>
+                                    Sender:
+                                    <strong>
+                                        ${escapeHTML(reservation.GCashSenderName || "N/A")}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    GCash Ref:
+                                    <strong>
+                                        ${escapeHTML(reservation.GCashReferenceNumber || "N/A")}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="payment-buttons">
+                                <button class="payment-view-btn"
+                                    onclick="viewPaymentProof('${referenceNo}')">
+                                    View Proof
+                                </button>
+
+                                <button class="payment-verify-table-btn"
+                                    onclick="verifyPayment('${referenceNo}')">
+                                    Verify
+                                </button>
+
+                                <button class="payment-reject-table-btn"
+                                    onclick="rejectPayment('${referenceNo}')">
+                                    Reject
+                                </button>
+                            </div>
+
+                        </div>
+                    `;
+                }
+
+                else if (paymentStatus === "Verified") {
+    paymentContent = `
+        <div class="payment-status-card">
+            <div class="payment-status-top">
+                <span class="payment-status-badge"
+                    style="background:rgba(46,157,103,0.18);color:#62d99a;">
+                    PAYMENT VERIFIED ✓
+                </span>
+            </div>
+
+            <div class="payment-info">
+                <div>
+                    Sender:
+                    <strong>${escapeHTML(reservation.GCashSenderName || "N/A")}</strong>
+                </div>
+
+                <div>
+                    GCash Ref:
+                    <strong>${escapeHTML(reservation.GCashReferenceNumber || "N/A")}</strong>
+                </div>
+            </div>
+
+            <div class="payment-buttons">
+                <button class="payment-view-btn"
+                    onclick="viewPaymentProof('${referenceNo}')">
+                    View Proof
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+                return `
+                    <tr>
+                        <td><strong>${referenceNo}</strong></td>
+                        <td>${escapeHTML(reservation.CustomerName)}</td>
+                        <td>${escapeHTML(reservation.GuestCount)}</td>
+                        <td>${escapeHTML(reservation.TableDisplayName || reservation.TableCode)}</td>
+                        <td>${formatDate(reservation.ReservationDate)}</td>
+                        <td>${formatTime(reservation.ReservationTime)}</td>
+                        <td>₱${Number(reservation.ReservationFee).toLocaleString("en-PH")}</td>
+                        <td>${escapeHTML(reservation.PaymentMethod)}</td>
+                        <td class="payment-status-cell">
+                            ${paymentContent}
+                        </td>
+                        <td>${statusBadge(reservation.Status)}</td>
+                        <td>
+                            <button class="action"
+                                data-action="change-status"
+                                data-id="${Number(reservation.ReservationID)}">
+                                Change
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("") ||
+            `<tr><td colspan="11" class="empty">No reservations found.</td></tr>`;
+
+        document.getElementById("recentReservations").innerHTML =
+            reservations.slice(0, 5).map(reservation => `
+                <tr>
+                    <td>${escapeHTML(reservation.ReferenceNo)}</td>
+                    <td>${escapeHTML(reservation.CustomerName)}</td>
+                    <td>${escapeHTML(reservation.TableDisplayName || reservation.TableCode)}</td>
+                    <td>${formatDate(reservation.ReservationDate)}</td>
+                    <td>${statusBadge(reservation.Status)}</td>
+                </tr>
+            `).join("") ||
+            `<tr><td colspan="5" class="empty">No reservations found.</td></tr>`;
+
+    } catch (error) {
+        showError("reservationTable", 11, error);
+        showError("recentReservations", 5, error);
+    }
+}
+
+
+
+// LOAD ADMIN FLOOR PLAN
+async function loadAdminFloorPlan() {
+    const container = document.getElementById("adminFloorPlanList");
+
+    try {
+        container.innerHTML = `<p class="empty">Loading floor plan...</p>`;
+
+        const items = await getData("/api/floor-plan");
+
+        renderAdminFloorItems(items);
+
+        if (!items.length) {
+            container.innerHTML = `
+                <p class="empty">No tables or VIP seats found.</p>
+            `;
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>CODE</th>
+                            <th>TYPE</th>
+                            <th>CAPACITY</th>
+                            <th>GUEST LIMIT</th>
+                            <th>FEE</th>
+                            <th>POSITION</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${items.map(item => `
+                            <tr>
+                                <td>${escapeHTML(item.DisplayName)}</td>
+                                <td>${escapeHTML(item.TableCode)}</td>
+                                <td>${escapeHTML(item.ItemType)}</td>
+                                <td>${escapeHTML(item.Capacity)}</td>
+                                <td>${Number(item.GuestLimit)}</td>
+                                <td>₱${Number(item.ReservationFee).toLocaleString("en-PH")}</td>
+                                <td>X: ${Number(item.PositionX)}, Y: ${Number(item.PositionY)}</td>
+
+                                <td>
+                                    <div style="display:flex;gap:7px;">
+                                        <button type="button"
+                                            class="action"
+                                            onclick="openEditFloorItem(${Number(item.ItemID)})">
+                                            Edit
+                                        </button>
+
+                                        <button type="button"
+                                            class="action"
+                                            onclick="deleteFloorItem(${Number(item.ItemID)})"
+                                            style="color:#ff7777;">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+    } catch (error) {
+        container.innerHTML = `
+            <p class="empty">Unable to load floor plan items.</p>
+        `;
+
+        console.error("Floor plan error:", error);
+    }
+}
+
+
+// DRAW AND MOVE ADMIN FLOOR PLAN ITEMS
+
+
+// FLOOR PLAN EDITOR DATA
+let adminFloorItems = [];
+let adminFloorOriginalPositions = [];
+let adminFloorPendingPositions = [];
+
+// DRAW AND MOVE ADMIN FLOOR PLAN ITEMS
+function renderAdminFloorItems(items) {
+    const container = document.getElementById("adminFloorItems");
+
+    if (!container) return;
+
+    adminFloorItems = items;
+
+    adminFloorOriginalPositions = items.map(item => ({
+        itemId: item.ItemID,
+        positionX: Number(item.PositionX),
+        positionY: Number(item.PositionY)
+    }));
+
+    adminFloorPendingPositions = adminFloorOriginalPositions.map(item => ({
+        ...item
+    }));
+
+    drawAdminFloorItems();
+}
+
+// DRAW ITEMS USING CURRENT UNSAVED POSITIONS
+function drawAdminFloorItems() {
+    const container = document.getElementById("adminFloorItems");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    adminFloorItems.forEach(item => {
+        const position = adminFloorPendingPositions.find(
+            p => p.itemId === item.ItemID
+        );
+
+        if (!position) return;
+
+        const x = position.positionX;
+        const y = position.positionY;
+
+        const baseX = Number(item.PositionX);
+        const baseY = Number(item.PositionY);
+
+        const width = Number(item.ItemWidth);
+        const height = Number(item.ItemHeight);
+        const isVIP = item.ShapeType === "vip";
+
+        const group = document.createElementNS(
+            "http://www.w3.org/2000/svg", "g"
+        );
+
+        group.setAttribute("data-id", item.ItemID);
+        group.setAttribute("data-base-x", baseX);
+        group.setAttribute("data-base-y", baseY);
+        group.setAttribute(
+            "transform",
+            `translate(${x - baseX}, ${y - baseY})`
+        );
+
+        if (isVIP) {
+            const rect = document.createElementNS(
+                "http://www.w3.org/2000/svg", "rect"
+            );
+
+            rect.setAttribute("x", baseX - width / 2);
+            rect.setAttribute("y", baseY - height / 2);
+            rect.setAttribute("width", width);
+            rect.setAttribute("height", height);
+            rect.setAttribute("rx", 20);
+            rect.setAttribute("fill", "#3A2A18");
+            rect.setAttribute("stroke", "#E0B84D");
+            rect.setAttribute("stroke-width", "3");
+
+            group.appendChild(rect);
+
+        } else {
+            const circle = document.createElementNS(
+                "http://www.w3.org/2000/svg", "circle"
+            );
+
+            circle.setAttribute("cx", baseX);
+            circle.setAttribute("cy", baseY);
+            circle.setAttribute("r", Math.min(width, height) / 2);
+            circle.setAttribute("fill", "#20123A");
+            circle.setAttribute("stroke", "#A879D8");
+            circle.setAttribute("stroke-width", "3");
+
+            group.appendChild(circle);
+        }
+
+        const label = document.createElementNS(
+            "http://www.w3.org/2000/svg", "text"
+        );
+
+        label.setAttribute("x", baseX);
+        label.setAttribute("y", baseY + 5);
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("fill", "#F3EEFB");
+        label.setAttribute("font-size", "13");
+        label.setAttribute("font-weight", "600");
+        label.textContent = item.DisplayName;
+
+        group.appendChild(label);
+        container.appendChild(group);
+
+        // DRAG WITHOUT SAVING
+        group.addEventListener("pointerdown", event => {
+            event.preventDefault();
+
+            const svg = document.getElementById("adminFloorSvg");
+            if (!svg) return;
+
+            const point = svg.createSVGPoint();
+            point.x = event.clientX;
+            point.y = event.clientY;
+
+            const svgPoint = point.matrixTransform(
+                svg.getScreenCTM().inverse()
+            );
+
+            const startX = position.positionX;
+            const startY = position.positionY;
+
+            const offsetX = svgPoint.x - startX;
+            const offsetY = svgPoint.y - startY;
+
+            group.setPointerCapture(event.pointerId);
+
+            function moveItem(moveEvent) {
+                const currentPoint = svg.createSVGPoint();
+                currentPoint.x = moveEvent.clientX;
+                currentPoint.y = moveEvent.clientY;
+
+                const current = currentPoint.matrixTransform(
+                    svg.getScreenCTM().inverse()
+                );
+
+                const newX = Math.max(
+                    10,
+                    Math.min(790, Math.round(current.x - offsetX))
+                );
+
+                const newY = Math.max(
+                    10,
+                    Math.min(450, Math.round(current.y - offsetY))
+                );
+
+                group.setAttribute(
+                    "transform",
+                    `translate(${newX - baseX}, ${newY - baseY})`
+                );
+
+                group.setAttribute("data-new-x", newX);
+                group.setAttribute("data-new-y", newY);
+            }
+
+            function stopMoving() {
+                group.removeEventListener("pointermove", moveItem);
+                group.removeEventListener("pointerup", stopMoving);
+                group.removeEventListener("pointercancel", stopMoving);
+
+                const newX = Number(
+                    group.getAttribute("data-new-x") ?? startX
+                );
+
+                const newY = Number(
+                    group.getAttribute("data-new-y") ?? startY
+                );
+
+                position.positionX = newX;
+                position.positionY = newY;
+
+                updateFloorLayoutButton();
+            }
+
+            group.addEventListener("pointermove", moveItem);
+            group.addEventListener("pointerup", stopMoving);
+            group.addEventListener("pointercancel", stopMoving);
+        });
+    });
+
+    updateFloorLayoutButton();
+}
+
+// SHOW UNSAVED CHANGES
+function updateFloorLayoutButton() {
+    const saveButton = document.getElementById("saveFloorLayoutBtn");
+
+    if (!saveButton) return;
+
+    const hasChanges = adminFloorPendingPositions.some((position, index) => {
+        const original = adminFloorOriginalPositions[index];
+
+        return position.positionX !== original.positionX ||
+               position.positionY !== original.positionY;
+    });
+
+    saveButton.disabled = !hasChanges;
+    saveButton.textContent = hasChanges
+        ? "✓ Save Layout (Unsaved Changes)"
+        : "✓ Save Layout";
+}
+
+// SAVE ALL POSITIONS
+async function saveFloorLayout() {
+    const saveButton = document.getElementById("saveFloorLayoutBtn");
+
+    const hasChanges = adminFloorPendingPositions.some((position, index) => {
+        const original = adminFloorOriginalPositions[index];
+
+        return position.positionX !== original.positionX ||
+               position.positionY !== original.positionY;
+    });
+
+    if (!hasChanges) {
+        alert("There are no layout changes to save.");
+        return;
+    }
+
+    try {
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving Layout...";
+
+        const response = await fetch("/api/floor-plan/save-layout", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                positions: adminFloorPendingPositions
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to save layout.");
+        }
+
+        await loadAdminFloorPlan();
+
+        showFloorSuccess(
+            "Layout Saved!",
+            "All table and VIP seat positions have been saved successfully."
+        );
+
+    } catch (error) {
+        alert(error.message);
+        updateFloorLayoutButton();
+    }
+}
+
+// DISCARD UNSAVED MOVEMENTS
+function cancelFloorLayout() {
+    const hasChanges = adminFloorPendingPositions.some((position, index) => {
+        const original = adminFloorOriginalPositions[index];
+
+        return position.positionX !== original.positionX ||
+               position.positionY !== original.positionY;
+    });
+
+    if (!hasChanges) return;
+
+    adminFloorPendingPositions = adminFloorOriginalPositions.map(item => ({
+        ...item
+    }));
+
+    drawAdminFloorItems();
+}
+
+// OPEN ADD FLOOR PLAN ITEM FORM
+function openAddFloorItem() {
+    const fields = `
+        <div class="floor-form">
+
+            <div class="floor-form-intro">
+                <span class="floor-form-icon">✦</span>
+                <div>
+                    <h3>New Floor Plan Item</h3>
+                    <p>Add a table or VIP seat to your venue.</p>
+                </div>
+            </div>
+
+            <div class="floor-form-grid">
+
+                <div class="floor-field">
+                    <label>Display Name</label>
+                    <input type="text" name="displayName"
+                        placeholder="Example: Table 5" required>
+                </div>
+
+                <div class="floor-field">
+                    <label>Item Type</label>
+                    <select name="itemType" required>
+                        <option value="Standard table">Standard Table</option>
+                        <option value="VIP couch">VIP Couch</option>
+                    </select>
+                </div>
+
+                <div class="floor-field">
+                    <label>Capacity Description</label>
+                    <input type="text" name="capacity"
+                        placeholder="Up to 4 guests" required>
+                </div>
+
+                <div class="floor-field">
+                    <label>Maximum Guests</label>
+                    <input type="number" name="guestLimit"
+                        min="1" max="100" placeholder="4" required>
+                </div>
+
+                <div class="floor-field full">
+                    <label>Reservation Fee (₱)</label>
+                    <input type="number" name="reservationFee"
+                        min="500" step="50" placeholder="2000" required>
+                </div>
+
+                <div class="floor-field full">
+                    <label>Description / Note</label>
+                    <textarea name="note" rows="3"
+                        placeholder="Enter table details..."></textarea>
+                </div>
+
+            </div>
+        </div>
+    `;
+
+    openModal(
+        "ADD TABLE / VIP SEAT",
+        fields,
+        saveNewFloorItem,
+        "Save Item"
+    );
+}
+
+
+// OPEN EDIT FLOOR PLAN ITEM FORM
+function openEditFloorItem(itemId) {
+    const item = adminFloorItems.find(
+        item => Number(item.ItemID) === Number(itemId)
+    );
+
+    if (!item) {
+        showFloorSuccess("Item Not Found", "Please refresh the floor plan.");
+        return;
+    }
+
+    modalTitle.textContent = "Edit Table / VIP Seat";
+
+    modalFields.innerHTML = `
+        <div class="floor-form">
+            <div class="floor-form-intro">
+                <div class="floor-form-icon">✎</div>
+                <div>
+                    <h3>Edit Floor Plan Item</h3>
+                    <p>Update the details of ${escapeHTML(item.DisplayName)}.</p>
+                </div>
+            </div>
+
+            <div class="floor-form-grid">
+
+                <div class="floor-field full">
+                    <label>Display Name</label>
+                    <input id="editFloorName"
+                        value="${escapeHTML(item.DisplayName)}" required>
+                </div>
+
+                <div class="floor-field">
+                    <label>Item Type</label>
+                    <select id="editFloorType" required>
+                        <option value="Standard table" ${item.ItemType === "Standard table" ? "selected" : ""}>Standard Table</option>
+                        <option value="VIP couch" ${item.ItemType === "VIP couch" ? "selected" : ""}>VIP Couch</option>
+                    </select>
+                </div>
+
+                <div class="floor-field">
+                    <label>Capacity</label>
+                    <input id="editFloorCapacity"
+                        value="${escapeHTML(item.Capacity)}" required>
+                </div>
+
+                <div class="floor-field">
+                    <label>Guest Limit</label>
+                    <input id="editFloorGuestLimit"
+                        type="number" min="1"
+                        value="${Number(item.GuestLimit)}" required>
+                </div>
+
+                <div class="floor-field">
+                    <label>Reservation Fee (₱)</label>
+                    <input id="editFloorFee"
+                        type="number" min="500"
+                        value="${Number(item.ReservationFee)}" required>
+                </div>
+
+                <div class="floor-field full">
+                    <label>Description / Note</label>
+                    <textarea id="editFloorNote">${escapeHTML(item.Note || "")}</textarea>
+                </div>
+            </div>
+        </div>
+    `;
+
+    modalActions.style.display = "flex";
+    modal.classList.add("show");
+
+    modalForm.onsubmit = async function(event) {
+        event.preventDefault();
+
+        const formData = {
+            displayName: document.getElementById("editFloorName").value.trim(),
+            itemType: document.getElementById("editFloorType").value,
+            capacity: document.getElementById("editFloorCapacity").value.trim(),
+            guestLimit: Number(document.getElementById("editFloorGuestLimit").value),
+            reservationFee: Number(document.getElementById("editFloorFee").value),
+            note: document.getElementById("editFloorNote").value.trim()
+        };
+
+        try {
+            saveModalBtn.disabled = true;
+            saveModalBtn.textContent = "Updating...";
+
+            const response = await fetch(`/api/floor-plan/${itemId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to update item.");
+            }
+
+            closeModal();
+            await loadAdminFloorPlan();
+
+            showFloorSuccess(
+                "Item Updated!",
+                "Your table or VIP seat details have been updated successfully."
+            );
+
+        } catch (error) {
+            showFloorSuccess("Update Failed", error.message);
+
+        } finally {
+            saveModalBtn.disabled = false;
+            saveModalBtn.textContent = "Save";
+        }
+    };
+}
+
+window.openEditFloorItem = openEditFloorItem;
+
+// DELETE FLOOR PLAN ITEM
+function deleteFloorItem(itemId) {
+    const item = adminFloorItems.find(
+        item => Number(item.ItemID) === Number(itemId)
+    );
+
+    if (!item) return;
+
+    modalTitle.textContent = "Delete Floor Plan Item";
+
+    modalFields.innerHTML = `
+        <div class="floor-delete-popup">
+            <div class="floor-delete-icon">!</div>
+
+            <div class="floor-delete-tag">
+                FLUX NIGHT EXPERIENCE
+            </div>
+
+            <h2>Delete Floor Plan Item?</h2>
+
+            <p class="floor-delete-name">
+                ${escapeHTML(item.DisplayName)}
+            </p>
+
+            <p class="floor-delete-message">
+                This item will be removed from the customer floor plan.
+                Its old reservation records will be preserved.
+            </p>
+
+            <div class="floor-delete-actions">
+                <button type="button" id="confirmDeleteFloorBtn">
+                    Yes, Delete
+                </button>
+
+                <button type="button" id="cancelDeleteFloorBtn">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    `;
+
+    modalActions.style.display = "none";
+    modal.classList.add("show");
+
+    document.getElementById("cancelDeleteFloorBtn")
+        .addEventListener("click", closeModal);
+
+    document.getElementById("confirmDeleteFloorBtn")
+        .addEventListener("click", async function() {
+
+            const button = this;
+
+            try {
+                button.disabled = true;
+                button.textContent = "Deleting...";
+
+                const response = await fetch(
+                    `/api/floor-plan/${itemId}`,
+                    { method: "DELETE" }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Unable to delete item."
+                    );
+                }
+
+                closeModal();
+
+                await loadAdminFloorPlan();
+
+                showFloorSuccess(
+                    "Item Deleted!",
+                    `${item.DisplayName} has been removed from the active floor plan.`
+                );
+
+            } catch (error) {
+                button.disabled = false;
+                button.textContent = "Yes, Delete";
+
+                showFloorSuccess(
+                    "Delete Failed",
+                    error.message
+                );
+            }
+        });
+}
+
+window.deleteFloorItem = deleteFloorItem;
+
+
+
+// SAVE NEW FLOOR PLAN ITEM
+async function saveNewFloorItem(formData) {
+    try {
+        const itemData = {
+            displayName: formData.get("displayName"),
+            itemType: formData.get("itemType"),
+            capacity: formData.get("capacity"),
+            guestLimit: Number(formData.get("guestLimit")),
+            reservationFee: Number(formData.get("reservationFee")),
+            note: formData.get("note")
+        };
+
+        const response = await fetch("/api/floor-plan", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(itemData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to add floor plan item.");
+        }
+
+        closeModal();
+
+        showFloorSuccess(
+    "Table Added Successfully!",
+    "Your new table or VIP seat has been saved to the floor plan."
+);
+        await loadAdminFloorPlan();
+
+    } catch (error) {
+        alert(error.message);
+        throw error;
+    }
+}
+
+// CUSTOM FLOOR PLAN SUCCESS POPUP
+function showFloorSuccess(title, message) {
+    const oldPopup = document.getElementById("floorSuccessPopup");
+
+    if (oldPopup) oldPopup.remove();
+
+    const popup = document.createElement("div");
+    popup.id = "floorSuccessPopup";
+
+    popup.innerHTML = `
+        <div class="floor-success-card">
+            <div class="floor-success-icon">✓</div>
+
+            <h2>${title}</h2>
+
+            <p>${message}</p>
+
+            <button type="button" onclick="this.closest('#floorSuccessPopup').remove()">
+                Continue
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(popup);
+}
+
+// OPEN PAYMENT POPUP
+function openPaymentAdminModal(title, content) {
+    document.getElementById("paymentModalTitle").textContent = title;
+    document.getElementById("paymentModalContent").innerHTML = content;
+    document.getElementById("paymentAdminModal").classList.add("show");
+}
+
+// CLOSE PAYMENT POPUP
+function closePaymentAdminModal() {
+    document.getElementById("paymentAdminModal").classList.remove("show");
+    document.getElementById("paymentModalContent").innerHTML = "";
+}
+
+// VIEW PAYMENT SCREENSHOT
+function viewPaymentProof(referenceNo) {
+    openPaymentAdminModal(
+        "GCash Payment Screenshot",
+        `
+            <div class="payment-detail-card">
+                <strong>Reservation Reference</strong>
+                <p>${escapeHTML(referenceNo)}</p>
+            </div>
+
+            <img
+                src="/api/reservations/${encodeURIComponent(referenceNo)}/payment-proof"
+                alt="GCash Payment Screenshot"
+            >
+        `
+    );
+}
+
+// VERIFY PAYMENT
+async function verifyPayment(referenceNo) {
+    openPaymentAdminModal(
+        "Verify GCash Payment",
+        `
+            <div class="payment-detail-card">
+                <h3>Confirm Payment?</h3>
+                <p>Have you checked the actual GCash transaction and confirmed that the payment was received?</p>
+                <strong>Reference: ${escapeHTML(referenceNo)}</strong>
+            </div>
+
+            <div class="payment-admin-actions">
+                <button class="payment-reject-btn"
+                    onclick="closePaymentAdminModal()">Cancel</button>
+
+                <button class="payment-verify-btn"
+                    onclick="confirmVerifyPayment('${escapeHTML(referenceNo)}')">
+                    Yes, Verify
+                </button>
+            </div>
+        `
+    );
+}
+
+// CONFIRM PAYMENT VERIFICATION
+async function confirmVerifyPayment(referenceNo) {
+    try {
+        const response = await fetch(
+            `/api/reservations/${encodeURIComponent(referenceNo)}/verify-payment`,
+            { method: "POST" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to verify payment.");
+        }
+
+        openPaymentAdminModal(
+            "Payment Verified",
+            `
+                <div class="payment-detail-card">
+                    <h3>✓ Payment Successfully Verified</h3>
+                    <p>${escapeHTML(result.message)}</p>
+                    <strong>${escapeHTML(referenceNo)}</strong>
+                </div>
+
+                <button class="payment-verify-btn"
+                    style="width:100%;padding:12px;border:0;border-radius:9px;cursor:pointer;"
+                    onclick="closePaymentAdminModal(); loadReservations();">
+                    Done
+                </button>
+            `
+        );
+
+    } catch (error) {
+        openPaymentAdminModal(
+            "Verification Failed",
+            `<div class="payment-detail-card">${escapeHTML(error.message)}</div>`
+        );
+    }
+}
+
+// REJECT PAYMENT
+async function rejectPayment(referenceNo) {
+    openPaymentAdminModal(
+        "Reject GCash Payment",
+        `
+            <div class="payment-detail-card">
+                <h3>Reject This Payment?</h3>
+                <p>Are you sure you want to reject this payment and cancel the reservation?</p>
+                <strong>Reference: ${escapeHTML(referenceNo)}</strong>
+            </div>
+
+            <div class="payment-admin-actions">
+                <button class="payment-verify-btn"
+                    onclick="closePaymentAdminModal()">Go Back</button>
+
+                <button class="payment-reject-btn"
+                    onclick="confirmRejectPayment('${escapeHTML(referenceNo)}')">
+                    Yes, Reject
+                </button>
+            </div>
+        `
+    );
+}
+
+// CONFIRM PAYMENT REJECTION
+async function confirmRejectPayment(referenceNo) {
+    try {
+        const response = await fetch(
+            `/api/reservations/${encodeURIComponent(referenceNo)}/reject-payment`,
+            { method: "POST" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to reject payment.");
+        }
+
+        openPaymentAdminModal(
+            "Payment Rejected",
+            `
+                <div class="payment-detail-card">
+                    <h3>Payment Rejected</h3>
+                    <p>${escapeHTML(result.message)}</p>
+                    <strong>${escapeHTML(referenceNo)}</strong>
+                </div>
+
+                <button class="payment-reject-btn"
+                    style="width:100%;padding:12px;border:0;border-radius:9px;cursor:pointer;"
+                    onclick="closePaymentAdminModal(); loadReservations();">
+                    Done
+                </button>
+            `
+        );
+
+    } catch (error) {
+        openPaymentAdminModal(
+            "Rejection Failed",
+            `<div class="payment-detail-card">${escapeHTML(error.message)}</div>`
+        );
+    }
+}
+
+function changeReservationStatus(id) {
+    openModal("Change Reservation Status", `
+        ${selectField("Select Status", "status", "Pending", ["Pending", "Confirmed", "Cancelled"])}
+    `, async function(data) {
+        await saveAdminData(`/api/reservations/${id}/status`, "PATCH", {
+            status: data.get("status")
+        }, loadReservations);
+    });
+}
+
+// NAVIGATION
+
+function showSection(sectionId) {
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.section === sectionId
+        );
+    });
+
+    const section = document.getElementById(sectionId);
+
+    if (!section) {
+        console.error("Section not found:", sectionId);
+        return;
+    }
+
+    section.classList.add("active");
+
+   const titles = {
+    dashboard: "Dashboard",
+    menu: "Menu Management",
+    employees: "Employee Management",
+    promos: "Promo Management",
+    performers: "Performers",
+    events: "Events",
+    reservations: "Reservation Management",
+    floorPlan: "Floor Plan Management"
+};
+
+    const pageTitle = document.getElementById("pageTitle");
+
+    if (pageTitle) {
+        pageTitle.textContent = titles[sectionId] || "Dashboard";
+    }
+
+    if (sectionId === "menu") loadMenu();
+    if (sectionId === "employees") loadEmployees();
+    if (sectionId === "promos") loadPromos();
+    if (sectionId === "performers") loadPerformers();
+    if (sectionId === "events") loadEvents();
+    if (sectionId === "reservations") loadReservations();
+    if (sectionId === "floorPlan") loadAdminFloorPlan();
+}
+
+// ADMIN LOGOUT
+
+async function logoutAdmin() {
+    try {
+        const response = await fetch("/api/admin/logout", {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to log out.");
+        }
+
+        window.location.replace("login.html");
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// BUTTON EVENTS
+
+document.addEventListener("click", function(event) {
+    const sectionButton = event.target.closest("[data-section]");
+
+    if (sectionButton) {
+        event.preventDefault();
+        showSection(sectionButton.dataset.section);
+        return;
+    }
+
+    const button = event.target.closest("[data-action]");
+
+    if (!button) return;
+
+    const id = Number(button.dataset.id);
+
+    if (button.dataset.action === "edit-event") editEvent(id);
+    if (button.dataset.action === "delete-event") deleteEvent(id);
+
+    if (button.dataset.action === "edit-menu") editMenu(id);
+    if (button.dataset.action === "delete-menu") deleteMenu(id);
+    if (button.dataset.action === "edit-promo") editPromo(id);
+    if (button.dataset.action === "delete-promo") deletePromo(id);
+    if (button.dataset.action === "edit-performer") editPerformer(id);
+    if (button.dataset.action === "delete-performer") deletePerformer(id);
+    if (button.dataset.action === "edit-employee") editEmployee(id);
+    if (button.dataset.action === "delete-employee") deleteEmployee(id);
+    if (button.dataset.action === "change-status") changeReservationStatus(id);
+});
+
+function addSafeClick(id, callback) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.addEventListener("click", callback);
+    } else {
+        console.warn("Button not found:", id);
+    }
+}
+
+addSafeClick("addMenuBtn", addMenu);
+addSafeClick("addPromoBtn", addPromo);
+addSafeClick("addPerformerBtn", addPerformer);
+addSafeClick("refreshPerformerBtn", loadPerformers);
+addSafeClick("refreshPromoBtn", loadPromos);
+addSafeClick("refreshMenuBtn", loadMenu);
+addSafeClick("addEmployeeBtn", addEmployee);
+addSafeClick("refreshEmployeeBtn", loadEmployees);
+addSafeClick("refreshReservationBtn", loadReservations);
+addSafeClick("logoutBtn", logoutAdmin);
+
+// EVENTS BUTTONS
+addSafeClick("addEventBtn", addEvent);
+addSafeClick("refreshEventBtn", loadEvents);
+
+
+// DASHBOARD DATA
+async function loadDashboard() {
+    await Promise.all([
+        loadMenu(),
+        loadEmployees(),
+        loadReservations()
+    ]);
+}
+
+loadDashboard();
+
+// EMPLOYEE RECORDS BUTTONS
+addSafeClick("addEmployeeBtn", addEmployee);
+addSafeClick("refreshEmployeeBtn", loadEmployees);
+</script>
+<script>
+// CHECK ADMIN LOGIN
+(async function() {
+    try {
+        const response = await fetch("/api/admin/check");
+
+        if (!response.ok) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!result.authenticated) {
+            window.location.replace("login.html");
+        }
+
+    } catch (error) {
+        window.location.replace("login.html");
+    }
+})();
+</script>
+
+<!-- ADMIN PAYMENT POPUP -->
+<div id="paymentAdminModal" class="payment-admin-overlay">
+    <div class="payment-admin-box">
+        <div class="payment-admin-header">
+            <button type="button" id="paymentModalBack"
+                onclick="closePaymentAdminModal()">←</button>
+            <h3 id="paymentModalTitle">Payment Details</h3>
+            <button type="button"
+                onclick="closePaymentAdminModal()">✕</button>
+        </div>
+
+        <div id="paymentModalContent" class="payment-admin-content"></div>
+    </div>
+</div>
+
+</body>
+</html>

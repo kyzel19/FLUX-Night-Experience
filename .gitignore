@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Private environment settings
+.env
+.env.*
+!.env.example
+
+# Customer payment uploads
+backend/uploads/
+
+# Logs
+*.log
+
+# Local database backups
+*.bak
